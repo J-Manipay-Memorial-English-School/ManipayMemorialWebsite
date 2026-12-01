@@ -81,6 +81,7 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
       itemId: notice.id,
       title: titleText,
       text: summaryText,
+      lang: language,
     });
     if (outcome === 'copied') {
       showToast(strings.common.shareCopied);

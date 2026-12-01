@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import express, { NextFunction, Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
+import { injectOpenGraphMeta, resolveOpenGraphMeta } from './shared/openGraph';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_DATA_URL_PREFIX =
@@ -219,14 +221,63 @@ async function startServer(): Promise<void> {
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.get('*', async (req, res, next) => {
+      try {
+        const reqPath = req.path || '/';
+        if (reqPath === '/api' || reqPath.startsWith('/api/') || /\.[a-z0-9]+$/i.test(reqPath)) {
+          next();
+          return;
+        }
+        const rawHtml = await fs.promises.readFile(
+          path.resolve(process.cwd(), 'index.html'),
+          'utf8'
+        );
+        const transformedHtml = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const requestUrl = `${req.protocol}://${req.get('host') || `localhost:${PORT}`}${
+          req.originalUrl
+        }`;
+        const meta = resolveOpenGraphMeta({
+          requestUrl,
+          schoolDataJson: inMemorySchoolData,
+          headers: { get: (name) => req.get(name) ?? null },
+        });
+        const finalHtml = injectOpenGraphMeta(transformedHtml, meta);
+        res
+          .status(200)
+          .setHeader('Content-Type', 'text/html; charset=utf-8')
+          .setHeader('Cache-Control', 'no-store')
+          .send(finalHtml);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    const distHtmlPath = path.join(distDir, 'index.html');
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', async (req, res, next) => {
+      try {
+        const rawHtml = await fs.promises.readFile(distHtmlPath, 'utf8');
+        const requestUrl = `${req.protocol}://${req.get('host') || `localhost:${PORT}`}${
+          req.originalUrl
+        }`;
+        const meta = resolveOpenGraphMeta({
+          requestUrl,
+          schoolDataJson: inMemorySchoolData,
+          headers: { get: (name) => req.get(name) ?? null },
+        });
+        const finalHtml = injectOpenGraphMeta(rawHtml, meta);
+        res
+          .status(200)
+          .setHeader('Content-Type', 'text/html; charset=utf-8')
+          .setHeader('Cache-Control', 'no-store')
+          .send(finalHtml);
+      } catch (err) {
+        next(err);
+      }
     });
   }
 

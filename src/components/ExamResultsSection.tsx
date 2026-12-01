@@ -81,6 +81,7 @@ export const ExamResultsSection: React.FC<ExamResultsSectionProps> = ({
       itemId: resultId,
       title: categoryTitle,
       text: summaryText || categoryTitle,
+      lang: language,
     });
     if (outcome === 'copied') {
       showToast(strings.common.shareCopied);

@@ -258,13 +258,16 @@ export function readAudioFile(
 }
 
 /**
- * Builds a shareable direct deep-link URL targeting a specific public tab and item ID.
+ * Builds a shareable direct deep-link URL targeting a specific public tab, item ID, and optional language.
  */
-export function buildShareUrl(tab: PublicTab, itemId: string): string {
+export function buildShareUrl(tab: PublicTab, itemId: string, lang?: Language): string {
   if (typeof window === 'undefined') return '';
   const url = new URL(window.location.origin + '/');
   url.searchParams.set('tab', tab);
   url.searchParams.set('item', itemId);
+  if (lang === 'ta') {
+    url.searchParams.set('lang', 'ta');
+  }
   return url.toString();
 }
 
@@ -277,8 +280,9 @@ export async function sharePortalItem(params: {
   itemId: string;
   title: string;
   text?: string;
+  lang?: Language;
 }): Promise<'shared' | 'copied' | 'failed'> {
-  const url = buildShareUrl(params.tab, params.itemId);
+  const url = buildShareUrl(params.tab, params.itemId, params.lang);
   if (!url) return 'failed';
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {

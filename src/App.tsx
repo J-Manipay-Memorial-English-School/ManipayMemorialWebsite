@@ -24,21 +24,83 @@ import { ToastContainer } from './components/ToastContainer';
 import { SchoolDataProvider, useSchoolData } from './context/SchoolDataContext';
 import { NoticeItem, PublicTab } from './types/school';
 
+const VALID_PUBLIC_TABS: PublicTab[] = [
+  'home',
+  'heritage',
+  'academics',
+  'staff',
+  'formerPrincipals',
+  'examResults',
+  'notices',
+  'achievements',
+  'gallery',
+  'contact',
+];
+
+function parseDeepLinkFromLocation(): { tab: PublicTab; itemId: string | null } {
+  const params = new URLSearchParams(window.location.search);
+  const rawTab = params.get('tab');
+  const rawItem = params.get('item');
+  const validTab = VALID_PUBLIC_TABS.includes(rawTab as PublicTab)
+    ? (rawTab as PublicTab)
+    : 'home';
+  return {
+    tab: validTab,
+    itemId: rawItem && rawItem.trim() ? rawItem.trim() : null,
+  };
+}
+
 function AppShell() {
-  const { isLoading, language } = useSchoolData();
+  const { data, isLoading, language, setLanguage } = useSchoolData();
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
     return window.location.pathname.replace(/\/+$/, '') === '/admin';
   });
-  const [activeTab, setActiveTab] = useState<PublicTab>('home');
+  const [activeTab, setActiveTab] = useState<PublicTab>(() => {
+    return parseDeepLinkFromLocation().tab;
+  });
+  const [deepLinkItemId, setDeepLinkItemId] = useState<string | null>(() => {
+    return parseDeepLinkFromLocation().itemId;
+  });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
 
   useEffect(() => {
     const onPopState = () => {
-      setIsAdminRoute(window.location.pathname.replace(/\/+$/, '') === '/admin');
+      const nextAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin';
+      setIsAdminRoute(nextAdmin);
+      if (!nextAdmin) {
+        const parsed = parseDeepLinkFromLocation();
+        setActiveTab(parsed.tab);
+        setDeepLinkItemId(parsed.itemId);
+        const urlLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+        if (urlLang === 'ta' || urlLang === 'en') {
+          setLanguage(urlLang);
+        }
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, [setLanguage]);
+
+  // Automatically open deep-linked Notice once data has finished loading
+  useEffect(() => {
+    if (isLoading || isAdminRoute || activeTab !== 'notices' || !deepLinkItemId) return;
+    const match = data.notices.find((n) => n.id === deepLinkItemId);
+    if (match) {
+      setSelectedNotice(match);
+    }
+    setDeepLinkItemId(null);
+    if (window.location.search) {
+      window.history.replaceState({}, '', '/');
+    }
+  }, [isLoading, isAdminRoute, activeTab, deepLinkItemId, data.notices]);
+
+  // Clean query parameters when deep-linked into Exam Results, Achievements, or Gallery
+  const clearDeepLink = useCallback(() => {
+    setDeepLinkItemId(null);
+    if (window.location.search) {
+      window.history.replaceState({}, '', '/');
+    }
   }, []);
 
   // Global Ctrl+K shortcut for quick academic search on public view
@@ -56,6 +118,10 @@ function AppShell() {
 
   const handleSelectTab = useCallback((tab: PublicTab) => {
     setActiveTab(tab);
+    setDeepLinkItemId(null);
+    if (window.location.search) {
+      window.history.replaceState({}, '', '/');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -68,7 +134,7 @@ function AppShell() {
   }, []);
 
   const navigateToPublic = useCallback(() => {
-    if (window.location.pathname !== '/') {
+    if (window.location.pathname !== '/' || window.location.search) {
       window.history.pushState({}, '', '/');
     }
     setIsAdminRoute(false);
@@ -178,7 +244,10 @@ function AppShell() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16 }}
                 >
-                  <ExamResultsSection />
+                  <ExamResultsSection
+                    highlightedItemId={deepLinkItemId}
+                    onClearHighlight={clearDeepLink}
+                  />
                 </motion.div>
               )}
 
@@ -205,7 +274,10 @@ function AppShell() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16 }}
                 >
-                  <AchievementsSection />
+                  <AchievementsSection
+                    highlightedItemId={deepLinkItemId}
+                    onClearHighlight={clearDeepLink}
+                  />
                 </motion.div>
               )}
 
@@ -217,7 +289,10 @@ function AppShell() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16 }}
                 >
-                  <GallerySection />
+                  <GallerySection
+                    initialAlbumId={deepLinkItemId}
+                    onClearInitialAlbum={clearDeepLink}
+                  />
                 </motion.div>
               )}
 

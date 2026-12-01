@@ -1,17 +1,50 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Award, BookOpen, Medal, Trophy } from 'lucide-react';
+import { Award, BookOpen, Medal, Share2, Trophy } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
-import { AchievementCategory } from '../types/school';
-import { pickText } from '../utils/schoolHelpers';
+import { AchievementCategory, AchievementItem } from '../types/school';
+import { pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 import { SafeImage } from './SafeImage';
 
 type AchievementFilter = 'All' | AchievementCategory;
 
-export const AchievementsSection: React.FC = () => {
-  const { data, language, strings } = useSchoolData();
+interface AchievementsSectionProps {
+  highlightedItemId?: string | null;
+  onClearHighlight?: () => void;
+}
+
+export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
+  highlightedItemId,
+  onClearHighlight,
+}) => {
+  const { data, language, strings, showToast } = useSchoolData();
   const [filter, setFilter] = useState<AchievementFilter>('All');
+  const [activeHighlightId, setActiveHighlightId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!highlightedItemId) return;
+    const exists = data.achievements.some((item) => item.id === highlightedItemId);
+    if (!exists) return;
+
+    setFilter('All');
+    setActiveHighlightId(highlightedItemId);
+
+    const scrollTimer = window.setTimeout(() => {
+      const el = document.getElementById(`share-achievements-${highlightedItemId}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+
+    const clearTimer = window.setTimeout(() => {
+      setActiveHighlightId(null);
+      onClearHighlight?.();
+    }, 3600);
+
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightedItemId, data.achievements, onClearHighlight]);
 
   const filtered = useMemo(() => {
     if (filter === 'All') return data.achievements;
@@ -24,6 +57,23 @@ export const AchievementsSection: React.FC = () => {
     if (cat === 'Sports') return Trophy;
     if (cat === 'Co-Curricular') return Award;
     return BookOpen;
+  };
+
+  const handleShareAchievement = async (item: AchievementItem) => {
+    const titleText = pickText(item.title, language);
+    const descText = pickText(item.description, language);
+    const outcome = await sharePortalItem({
+      tab: 'achievements',
+      itemId: item.id,
+      title: titleText,
+      text: descText || titleText,
+      lang: language,
+    });
+    if (outcome === 'copied') {
+      showToast(strings.common.shareCopied);
+    } else if (outcome === 'failed') {
+      showToast(strings.common.shareFailed, 'error');
+    }
   };
 
   return (
@@ -81,11 +131,16 @@ export const AchievementsSection: React.FC = () => {
             return (
               <motion.article
                 key={item.id}
+                id={`share-achievements-${item.id}`}
                 initial={{ opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-30px' }}
                 transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.14) }}
-                className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden flex flex-col"
+                className={`rounded-xl border bg-white dark:bg-stone-900 overflow-hidden flex flex-col transition-shadow ${
+                  activeHighlightId === item.id
+                    ? 'border-[var(--brand-primary)] dark:border-[var(--brand-accent)] ring-2 ring-[var(--brand-primary)]/40 dark:ring-[var(--brand-accent)]/40'
+                    : 'border-stone-200 dark:border-stone-800'
+                }`}
               >
                 {item.photoUrl && (
                   <div className="aspect-[16/9] w-full bg-stone-100 dark:bg-stone-800 overflow-hidden border-b border-stone-200 dark:border-stone-800">
@@ -131,12 +186,26 @@ export const AchievementsSection: React.FC = () => {
                     />
                   </div>
 
-                  {recipientText && (
-                    <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-200">
-                      <Medal className="w-4 h-4 text-[var(--brand-accent)] shrink-0" aria-hidden="true" />
-                      <span>{recipientText}</span>
-                    </div>
-                  )}
+                  <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                    {recipientText ? (
+                      <div className="flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-200 min-w-0">
+                        <Medal className="w-4 h-4 text-[var(--brand-accent)] shrink-0" aria-hidden="true" />
+                        <span className="break-words">{recipientText}</span>
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => void handleShareAchievement(item)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 ml-auto"
+                      aria-label={`${strings.common.share}: ${titleText}`}
+                    >
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{strings.common.share}</span>
+                    </button>
+                  </div>
                 </div>
               </motion.article>
             );

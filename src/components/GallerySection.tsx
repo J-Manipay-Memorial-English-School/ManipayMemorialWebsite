@@ -83,6 +83,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       itemId: album.id,
       title: captionText || strings.gallery.heading,
       text: captionText,
+      lang: language,
     });
     if (outcome === 'copied') {
       showToast(strings.common.shareCopied);

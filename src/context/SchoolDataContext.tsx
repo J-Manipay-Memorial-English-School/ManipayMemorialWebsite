@@ -45,6 +45,7 @@ import {
   readAudioFile,
   readImageFileAsDataUrl,
 } from '../utils/schoolHelpers';
+import { toSocialPreviewImageUrl } from '../../shared/openGraph';
 
 const LANG_KEY = 'jmmes_lang_v1';
 const THEME_KEY = 'jmmes_theme_v1';
@@ -165,6 +166,10 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const [language, setLanguageState] = useState<Language>(() => {
     try {
+      const urlLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+      if (urlLang === 'ta' || urlLang === 'en') {
+        return urlLang;
+      }
       const saved = localStorage.getItem(LANG_KEY);
       return saved === 'ta' ? 'ta' : 'en';
     } catch {
@@ -227,7 +232,7 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [themeMode]);
 
-  // Apply Language preference & sync document title
+  // Apply Language preference & sync document title + progressive client OG metadata
   useEffect(() => {
     document.documentElement.lang = language === 'ta' ? 'ta' : 'en';
     try {
@@ -237,26 +242,71 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
     if (isLoading) return;
     const resolvedName = pickText(data.schoolName, language);
+    const resolvedDesc =
+      pickText(data.hero?.subtitle, language) || pickText(data.footer?.description, language);
+
+    const setMetaContent = (selector: string, attrName: 'name' | 'property', attrVal: string, value: string) => {
+      if (!value) return;
+      let tag = document.querySelector<HTMLMetaElement>(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attrName, attrVal);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', value);
+    };
+
     if (resolvedName) {
       document.title = resolvedName;
+      setMetaContent('meta[property="og:title"]', 'property', 'og:title', resolvedName);
+      setMetaContent('meta[name="twitter:title"]', 'name', 'twitter:title', resolvedName);
     }
-  }, [language, data.schoolName, isLoading]);
+    if (resolvedDesc) {
+      setMetaContent('meta[name="description"]', 'name', 'description', resolvedDesc);
+      setMetaContent('meta[property="og:description"]', 'property', 'og:description', resolvedDesc);
+      setMetaContent('meta[name="twitter:description"]', 'name', 'twitter:description', resolvedDesc);
+    }
+  }, [language, data.schoolName, data.hero?.subtitle, data.footer?.description, isLoading]);
 
-  // Sync browser favicon / tab icon with the school crest logo once loaded
+  // Sync browser favicon, apple-touch-icon & og:image with the latest CMS school logo once loaded
   useEffect(() => {
     if (isLoading) return;
     const logoHref =
       data.schoolLogoUrl?.trim() || DEFAULT_SCHOOL_DATA.schoolLogoUrl;
     if (!logoHref) return;
 
-    let iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (!iconLink) {
-      iconLink = document.createElement('link');
-      iconLink.rel = 'icon';
-      document.head.appendChild(iconLink);
+    const syncIconLink = (relValue: string) => {
+      let iconLink = document.querySelector<HTMLLinkElement>(`link[rel="${relValue}"]`);
+      if (!iconLink) {
+        iconLink = document.createElement('link');
+        iconLink.rel = relValue;
+        document.head.appendChild(iconLink);
+      }
+      iconLink.href = logoHref;
+    };
+
+    syncIconLink('icon');
+    syncIconLink('apple-touch-icon');
+
+    const previewImg =
+      toSocialPreviewImageUrl(logoHref, window.location.origin, { isLogo: true }) ||
+      toSocialPreviewImageUrl(data.hero?.bannerUrl, window.location.origin);
+
+    if (previewImg) {
+      const syncMeta = (attr: 'property' | 'name', key: string) => {
+        let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+        if (!el) {
+          el = document.createElement('meta');
+          el.setAttribute(attr, key);
+          document.head.appendChild(el);
+        }
+        el.setAttribute('content', previewImg);
+      };
+      syncMeta('property', 'og:image');
+      syncMeta('property', 'og:image:secure_url');
+      syncMeta('name', 'twitter:image');
     }
-    iconLink.href = logoHref;
-  }, [data.schoolLogoUrl, isLoading]);
+  }, [data.schoolLogoUrl, data.hero?.bannerUrl, isLoading]);
 
   // Apply Live Brand Color Customizer CSS custom properties once loaded
   useEffect(() => {
