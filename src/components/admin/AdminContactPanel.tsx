@@ -629,7 +629,7 @@ export const AdminContactPanel: React.FC = () => {
                         value: { ...editingItem.value, ta: e.target.value },
                       })
                     }
-                    placeholder="உ-ம்: மெமோரியல் லேன், மானிப்பாய்"
+                    placeholder="உ-ம்: மெமோறியல் லேன், மானிப்பாய்"
                     className="w-full px-3 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
                   />
                 ) : (

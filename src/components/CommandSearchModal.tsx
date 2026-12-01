@@ -132,6 +132,23 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
       }
     });
 
+    (data.nonAcademicStaffMembers || []).forEach((member) => {
+      const hay = `${member.name.en} ${member.name.ta} ${member.role.en} ${member.role.ta} ${member.qualifications?.en || ''} ${member.qualifications?.ta || ''}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        list.push({
+          id: `res-${member.id}`,
+          group: strings.nav.staff,
+          title: pickText(member.name, language),
+          subtitle: `${strings.staff.nonAcademicHeading} · ${pickText(member.role, language)}`,
+          icon: 'staff',
+          action: () => {
+            onClose();
+            onSelectTab('staff');
+          },
+        });
+      }
+    });
+
     data.formerPrincipals.forEach((fp) => {
       const hay = `${fp.name.en} ${fp.name.ta} ${fp.tenure.en} ${fp.tenure.ta} ${fp.note?.en || ''} ${fp.note?.ta || ''}`.toLowerCase();
       if (!q || hay.includes(q)) {

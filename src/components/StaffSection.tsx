@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Award, User } from 'lucide-react';
+import { Award, Briefcase, User } from 'lucide-react';
 import { DEFAULT_SCHOOL_DATA } from '../data/defaultSchoolData';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { StaffSectionCategory } from '../types/school';
@@ -20,6 +20,7 @@ export const StaffSection: React.FC = () => {
 
   const filterOptions: StaffFilter[] = ['All', 'Primary', 'Secondary'];
   const principalName = pickText(data.principal.name, language);
+  const nonAcademicStaff = data.nonAcademicStaffMembers || [];
 
   return (
     <section
@@ -40,7 +41,7 @@ export const StaffSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Top Spotlight — The Principal (Dynamic height hugging content, avatar fallback ready) */}
+        {/* Top Spotlight — The Principal */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -78,7 +79,7 @@ export const StaffSection: React.FC = () => {
 
         {/* Teachers Directory Header + Centered Sub-Navigation Filter Row */}
         <div className="text-center mb-6">
-          <h3 className="font-display text-2xl font-semibold text-stone-900 dark:text-stone-50">
+          <h3 className="font-display text-2xl sm:text-[1.7rem] font-semibold text-stone-900 dark:text-stone-50">
             {strings.staff.teachersHeading}
           </h3>
         </div>
@@ -111,7 +112,7 @@ export const StaffSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Teachers Grid — items-start guarantees every box height cleanly fits its own content */}
+        {/* Teachers Grid */}
         {filteredTeachers.length === 0 ? (
           <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-12 text-center text-sm text-stone-500 dark:text-stone-400">
             {strings.staff.emptyState}
@@ -165,6 +166,69 @@ export const StaffSection: React.FC = () => {
             })}
           </div>
         )}
+
+        {/* Non-Academic Staff Section */}
+        <div className="mt-16 pt-14 border-t border-stone-200 dark:border-stone-800">
+          <div className="text-center mb-8">
+            <h3 className="font-display text-2xl sm:text-[1.7rem] font-semibold text-stone-900 dark:text-stone-50">
+              {strings.staff.nonAcademicHeading}
+            </h3>
+          </div>
+
+          {nonAcademicStaff.length === 0 ? (
+            <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
+              {strings.staff.nonAcademicEmptyState}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+              {nonAcademicStaff.map((member, idx) => {
+                const memberName = pickText(member.name, language);
+                const memberRole = pickText(member.role, language);
+                const memberQuals = pickText(member.qualifications, language);
+                return (
+                  <motion.article
+                    key={member.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-30px' }}
+                    transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.15) }}
+                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex items-start gap-4 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-150"
+                  >
+                    <div className="w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem] rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
+                      <ProfileAvatar
+                        photoUrl={member.photoUrl}
+                        defaultAvatar={member.defaultAvatar}
+                        name={memberName}
+                        iconSizeClass="w-8 h-8"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-1 flex items-center gap-1.5">
+                        <Briefcase className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>{strings.staff.nonAcademicHeading}</span>
+                      </div>
+
+                      <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-50 leading-snug mb-1">
+                        {memberName}
+                      </h4>
+
+                      <p className="text-sm text-stone-700 dark:text-stone-200 leading-snug">
+                        {memberRole}
+                      </p>
+
+                      {memberQuals && (
+                        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mt-1.5">
+                          {memberQuals}
+                        </p>
+                      )}
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

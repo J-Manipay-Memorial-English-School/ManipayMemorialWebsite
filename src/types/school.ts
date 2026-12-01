@@ -134,6 +134,15 @@ export interface StaffMember {
   defaultAvatar?: DefaultAvatarKey;
 }
 
+export interface NonAcademicStaffMember {
+  id: string;
+  name: BilingualText;
+  role: BilingualText;
+  qualifications?: BilingualText;
+  photoUrl: string;
+  defaultAvatar?: DefaultAvatarKey;
+}
+
 export interface FormerPrincipal {
   id: string;
   name: BilingualText;
@@ -336,6 +345,7 @@ export interface SchoolData {
   gallery: GalleryPhoto[];
   schoolGlimpses: SchoolGlimpse[];
   staffMembers: StaffMember[];
+  nonAcademicStaffMembers: NonAcademicStaffMember[];
   formerPrincipals: FormerPrincipal[];
   examResults: ExamResultItem[];
   smartSystems: SmartSystemItem[];

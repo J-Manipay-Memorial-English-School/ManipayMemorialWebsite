@@ -1,19 +1,44 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Expand, Images, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Expand, Images, Share2, X } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
-import { GalleryCategory } from '../types/school';
-import { pickText } from '../utils/schoolHelpers';
+import { GalleryCategory, GalleryPhoto } from '../types/school';
+import { pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 import { SafeImage } from './SafeImage';
 
 type GalleryFilter = 'All' | GalleryCategory;
 
-export const GallerySection: React.FC = () => {
-  const { data, language, strings } = useSchoolData();
+interface GallerySectionProps {
+  initialAlbumId?: string | null;
+  onClearInitialAlbum?: () => void;
+}
+
+export const GallerySection: React.FC<GallerySectionProps> = ({
+  initialAlbumId,
+  onClearInitialAlbum,
+}) => {
+  const { data, language, strings, showToast } = useSchoolData();
   const [filter, setFilter] = useState<GalleryFilter>('All');
   const [activeAlbumId, setActiveAlbumId] = useState<string | null>(null);
   const [albumPhotoIdx, setAlbumPhotoIdx] = useState(0);
+
+  const openAlbum = (albumId: string, coverUrl: string, photos?: string[]) => {
+    const list = photos && photos.length > 0 ? photos : [coverUrl];
+    const startIndex = list.indexOf(coverUrl);
+    setActiveAlbumId(albumId);
+    setAlbumPhotoIdx(startIndex >= 0 ? startIndex : 0);
+  };
+
+  useEffect(() => {
+    if (!initialAlbumId) return;
+    const match = data.gallery.find((item) => item.id === initialAlbumId);
+    if (!match) return;
+
+    setFilter('All');
+    openAlbum(match.id, match.url, match.photos);
+    onClearInitialAlbum?.();
+  }, [initialAlbumId, data.gallery, onClearInitialAlbum]);
 
   const filteredAlbums = useMemo(() => {
     if (filter === 'All') return data.gallery;
@@ -51,11 +76,19 @@ export const GallerySection: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKey);
   }, [activeAlbum, albumPhotos.length]);
 
-  const openAlbum = (albumId: string, coverUrl: string, photos?: string[]) => {
-    const list = photos && photos.length > 0 ? photos : [coverUrl];
-    const startIndex = list.indexOf(coverUrl);
-    setActiveAlbumId(albumId);
-    setAlbumPhotoIdx(startIndex >= 0 ? startIndex : 0);
+  const handleShareAlbum = async (album: GalleryPhoto) => {
+    const captionText = pickText(album.caption, language);
+    const outcome = await sharePortalItem({
+      tab: 'gallery',
+      itemId: album.id,
+      title: captionText || strings.gallery.heading,
+      text: captionText,
+    });
+    if (outcome === 'copied') {
+      showToast(strings.common.shareCopied);
+    } else if (outcome === 'failed') {
+      showToast(strings.common.shareFailed, 'error');
+    }
   };
 
   const currentPhotoSrc = albumPhotos[albumPhotoIdx] || activeAlbum?.url || '';
@@ -117,67 +150,93 @@ export const GallerySection: React.FC = () => {
               album.photos && album.photos.length > 0 ? album.photos.length : 1;
 
             return (
-              <motion.button
+              <motion.article
                 key={album.id}
-                type="button"
+                id={`share-gallery-${album.id}`}
                 layout
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.35, delay: idx * 0.04 }}
-                onClick={() => openAlbum(album.id, album.url, album.photos)}
-                className={`group text-left rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                className={`group rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col justify-between ${
                   idx === 0 && filteredAlbums.length >= 4 ? 'sm:col-span-2 lg:col-span-2' : ''
                 }`}
               >
-                <div
-                  className={`relative overflow-hidden bg-stone-200 dark:bg-stone-800 ${
-                    idx === 0 && filteredAlbums.length >= 4 ? 'aspect-[16/9]' : 'aspect-[4/3]'
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => openAlbum(album.id, album.url, album.photos)}
+                  className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                 >
-                  <SafeImage
-                    src={album.url}
-                    alt={captionText}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  {totalCount > 1 && (
-                    <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-950/75 text-white backdrop-blur-sm border border-white/15">
-                      <Images className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span className="font-mono-num">
-                        {totalCount} {strings.gallery.photosBadge}
-                      </span>
-                    </span>
-                  )}
-                  <div className="absolute inset-0 bg-stone-950/0 group-hover:bg-stone-950/25 transition-colors flex items-center justify-center">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity p-3 rounded-full bg-white/90 text-stone-900 shadow-lg">
-                      <Expand className="w-4 h-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5">
-                  <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
-                    <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
-                      {strings.gallery.categories[album.category]}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <time className="font-mono-num" dateTime={album.date}>
-                      {album.date}
-                    </time>
+                  <div
+                    className={`relative overflow-hidden bg-stone-200 dark:bg-stone-800 ${
+                      idx === 0 && filteredAlbums.length >= 4 ? 'aspect-[16/9]' : 'aspect-[4/3]'
+                    }`}
+                  >
+                    <SafeImage
+                      src={album.url}
+                      alt={captionText}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                     {totalCount > 1 && (
-                      <>
-                        <span aria-hidden="true">·</span>
+                      <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-950/75 text-white backdrop-blur-sm border border-white/15">
+                        <Images className="w-3.5 h-3.5" aria-hidden="true" />
                         <span className="font-mono-num">
                           {totalCount} {strings.gallery.photosBadge}
                         </span>
-                      </>
+                      </span>
                     )}
+                    <div className="absolute inset-0 bg-stone-950/0 group-hover:bg-stone-950/25 transition-colors flex items-center justify-center">
+                      <span className="opacity-0 group-hover:opacity-100 transition-opacity p-3 rounded-full bg-white/90 text-stone-900 shadow-lg">
+                        <Expand className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </div>
                   </div>
-                  <p className="whitespace-pre-line text-sm font-medium text-stone-800 dark:text-stone-100 leading-snug line-clamp-2">
-                    {captionText}
-                  </p>
+                </button>
+
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openAlbum(album.id, album.url, album.photos)}
+                    className="text-left cursor-pointer"
+                  >
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
+                      <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
+                        {strings.gallery.categories[album.category]}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <time className="font-mono-num" dateTime={album.date}>
+                        {album.date}
+                      </time>
+                      {totalCount > 1 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono-num">
+                            {totalCount} {strings.gallery.photosBadge}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <p className="whitespace-pre-line text-sm font-medium text-stone-800 dark:text-stone-100 leading-snug line-clamp-2">
+                      {captionText}
+                    </p>
+                  </button>
+
+                  <div className="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleShareAlbum(album);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
+                      aria-label={`${strings.common.share}: ${captionText}`}
+                    >
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{strings.common.share}</span>
+                    </button>
+                  </div>
                 </div>
-              </motion.button>
+              </motion.article>
             );
           })}
         </div>
@@ -198,22 +257,32 @@ export const GallerySection: React.FC = () => {
             aria-label={pickText(activeAlbum.caption, language)}
           >
             <div
-              className="flex items-center justify-between text-white max-w-6xl w-full mx-auto"
+              className="flex items-center justify-between gap-3 text-white max-w-6xl w-full mx-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="text-xs sm:text-sm font-mono-num text-stone-300">
+              <div className="text-xs sm:text-sm font-mono-num text-stone-300 truncate">
                 {String(albumPhotoIdx + 1).padStart(2, '0')} /{' '}
                 {String(albumPhotos.length).padStart(2, '0')} ·{' '}
                 {strings.gallery.categories[activeAlbum.category]} · {activeAlbum.date}
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveAlbumId(null)}
-                className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                aria-label={strings.gallery.close}
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void handleShareAlbum(activeAlbum)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{strings.common.share}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveAlbumId(null)}
+                  className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  aria-label={strings.gallery.close}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <div

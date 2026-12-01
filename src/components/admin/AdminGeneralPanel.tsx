@@ -331,7 +331,7 @@ export const AdminGeneralPanel: React.FC = () => {
               type="text"
               value={schoolName.ta}
               onChange={(e) => setSchoolName({ ...schoolName, ta: e.target.value })}
-              placeholder="உ-ம்: யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை"
+              placeholder="உ-ம்: யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை"
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
             />
           </div>
@@ -358,7 +358,7 @@ export const AdminGeneralPanel: React.FC = () => {
               type="text"
               value={shortName.ta}
               onChange={(e) => setShortName({ ...shortName, ta: e.target.value })}
-              placeholder="உ-ம்: யா/மானிப்பாய் மெமோரியல்"
+              placeholder="உ-ம்: யா/மானிப்பாய் மெமோறியல்"
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
             />
           </div>
@@ -639,7 +639,7 @@ export const AdminGeneralPanel: React.FC = () => {
                   onChange={(e) =>
                     setHero({ ...hero, eyebrow: { ...hero.eyebrow, ta: e.target.value } })
                   }
-                  placeholder="உ-ம்: மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் · ஸ்தாபிக்கப்பட்டது 1924"
+                  placeholder="உ-ம்: மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் · ஸ்தாபிக்கப்பட்டது 1924"
                   className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
                 />
               </div>

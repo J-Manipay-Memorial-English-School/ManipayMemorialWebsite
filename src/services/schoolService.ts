@@ -127,9 +127,19 @@ function normalizeSchoolData(parsed: Partial<SchoolData>): SchoolData {
       typeof rawFooter?.showSocialLinks === 'boolean'
         ? rawFooter.showSocialLinks
         : defaults.footer.showSocialLinks,
-    columns: Array.isArray(rawFooter?.columns)
+    columns: (Array.isArray(rawFooter?.columns)
       ? rawFooter.columns
-      : defaults.footer.columns,
+      : defaults.footer.columns
+    ).map((col) => ({
+      ...col,
+      links: Array.isArray(col.links)
+        ? col.links.map((link) =>
+            link.id === 'fl-staff' && link.label?.ta === 'ஆசிரியர் குழாம்'
+              ? { ...link, label: { ...link.label, ta: 'பணியாளர் குழாம்' } }
+              : link
+          )
+        : [],
+    })),
     copyrightText: rawFooter?.copyrightText || defaults.footer.copyrightText,
     showYearPrefix:
       typeof rawFooter?.showYearPrefix === 'boolean'
@@ -189,6 +199,9 @@ function normalizeSchoolData(parsed: Partial<SchoolData>): SchoolData {
       ...member,
       category: member.category === 'Primary' ? ('Primary' as const) : ('Secondary' as const),
     })),
+    nonAcademicStaffMembers: Array.isArray(parsed.nonAcademicStaffMembers)
+      ? parsed.nonAcademicStaffMembers
+      : defaults.nonAcademicStaffMembers,
     formerPrincipals: Array.isArray(parsed.formerPrincipals)
       ? parsed.formerPrincipals
       : defaults.formerPrincipals,

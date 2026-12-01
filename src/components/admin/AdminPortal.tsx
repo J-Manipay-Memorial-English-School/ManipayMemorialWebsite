@@ -70,7 +70,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     { id: 'general', label: 'General, Crest & Hero', icon: LayoutDashboard },
     { id: 'principal', label: 'Stats, Strength & Principal', icon: Users },
     { id: 'academics', label: 'Academic Pathways', icon: BookOpen },
-    { id: 'staff', label: 'Teachers / Staff', icon: GraduationCap },
+    { id: 'staff', label: 'Staff Directory', icon: GraduationCap },
     { id: 'formerPrincipals', label: 'Former Principals', icon: History },
     { id: 'examResults', label: 'Exam Results', icon: Trophy },
     { id: 'homeGallery', label: 'School Glimpses', icon: Image },

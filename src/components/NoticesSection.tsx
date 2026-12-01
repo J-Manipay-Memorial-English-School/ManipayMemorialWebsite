@@ -1,9 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Download, FileText, Paperclip, Pin, Search, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Download,
+  FileText,
+  Paperclip,
+  Pin,
+  Search,
+  Share2,
+  X,
+} from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { NoticeAttachment, NoticeCategory, NoticeItem } from '../types/school';
-import { pickText } from '../utils/schoolHelpers';
+import { pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 
 type NoticeFilter = 'All' | NoticeCategory;
@@ -17,7 +26,7 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
   selectedNotice,
   onSelectNotice,
 }) => {
-  const { data, language, strings } = useSchoolData();
+  const { data, language, strings, showToast } = useSchoolData();
   const [category, setCategory] = useState<NoticeFilter>('All');
   const [keyword, setKeyword] = useState('');
   const [previewAttachment, setPreviewAttachment] = useState<{
@@ -62,6 +71,22 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
       attachment.mimeType === 'application/pdf' ||
       attachment.name.toLowerCase().endsWith('.pdf');
     return isPdf ? `${strings.notices.viewAttachment} (PDF)` : strings.notices.viewAttachment;
+  };
+
+  const handleShareNotice = async (notice: NoticeItem) => {
+    const titleText = pickText(notice.title, language);
+    const summaryText = pickText(notice.summary, language);
+    const outcome = await sharePortalItem({
+      tab: 'notices',
+      itemId: notice.id,
+      title: titleText,
+      text: summaryText,
+    });
+    if (outcome === 'copied') {
+      showToast(strings.common.shareCopied);
+    } else if (outcome === 'failed') {
+      showToast(strings.common.shareFailed, 'error');
+    }
   };
 
   return (
@@ -137,6 +162,7 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
               return (
                 <article
                   key={notice.id}
+                  id={`share-notices-${notice.id}`}
                   className="py-6 flex flex-col md:flex-row md:items-center justify-between gap-5"
                 >
                   <div className="min-w-0 max-w-3xl">
@@ -207,6 +233,16 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                       <span>{strings.notices.readFull}</span>
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleShareNotice(notice)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
+                      aria-label={`${strings.common.share}: ${titleText}`}
+                    >
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{strings.common.share}</span>
+                    </button>
                   </div>
                 </article>
               );
@@ -238,18 +274,28 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
               className="w-full max-w-xl h-full bg-white dark:bg-stone-900 border-l border-stone-200 dark:border-stone-800 shadow-2xl overflow-y-auto p-6 sm:p-10 flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-stone-200 dark:border-stone-800">
-                  <div className="text-xs font-mono-num text-stone-500 dark:text-stone-400">
+                <div className="flex items-center justify-between gap-3 pb-5 mb-6 border-b border-stone-200 dark:border-stone-800">
+                  <div className="text-xs font-mono-num text-stone-500 dark:text-stone-400 truncate">
                     {selectedNotice.referenceCode} · {selectedNotice.date}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onSelectNotice(null)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                    <span>{strings.notices.closeDrawer}</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleShareNotice(selectedNotice)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{strings.common.share}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectNotice(null)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                      <span>{strings.notices.closeDrawer}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-2">

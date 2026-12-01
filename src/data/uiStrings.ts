@@ -13,6 +13,11 @@ export const UI_STRINGS: Record<Language, {
     gallery: string;
     contact: string;
   };
+  common: {
+    share: string;
+    shareCopied: string;
+    shareFailed: string;
+  };
   homeGallery: {
     kicker: string;
     heading: string;
@@ -97,6 +102,8 @@ export const UI_STRINGS: Record<Language, {
     subtitle: string;
     principalRoleLabel: string;
     teachersHeading: string;
+    nonAcademicHeading: string;
+    nonAcademicEmptyState: string;
     filters: {
       All: string;
       Primary: string;
@@ -221,6 +228,11 @@ export const UI_STRINGS: Record<Language, {
       gallery: 'Gallery',
       contact: 'Contact',
     },
+    common: {
+      share: 'Share',
+      shareCopied: 'Share link copied to clipboard.',
+      shareFailed: 'Unable to copy share link.',
+    },
     homeGallery: {
       kicker: 'School Surroundings',
       heading: 'Glimpses of Our School',
@@ -300,17 +312,19 @@ export const UI_STRINGS: Record<Language, {
       pathwaysHeading: 'Progression & Outcomes',
     },
     staff: {
-      kicker: 'Leadership & Faculty',
-      heading: 'Principal & Academic Staff',
-      subtitle: 'Meet the dedicated educators guiding Primary and Secondary scholars at J/Manipay Memorial English School.',
+      kicker: 'Leadership & School Staff',
+      heading: 'Principal & School Staff',
+      subtitle: 'Meet the Principal, dedicated Teachers, and Non-Academic Staff supporting learning and daily administration at J/Manipay Memorial English School.',
       principalRoleLabel: 'School Leadership · Principal',
-      teachersHeading: 'Academic Faculty Directory',
+      teachersHeading: 'Teachers',
+      nonAcademicHeading: 'Non-Academic Staff',
+      nonAcademicEmptyState: 'No non-academic staff profiles added yet.',
       filters: {
-        All: 'All Faculty',
+        All: 'All Teachers',
         Primary: 'Primary',
         Secondary: 'Secondary',
       },
-      emptyState: 'No staff profiles found in this section.',
+      emptyState: 'No teacher profiles found in this section.',
     },
     formerPrincipals: {
       kicker: 'Stewards of Our Legacy',
@@ -421,7 +435,7 @@ export const UI_STRINGS: Record<Language, {
       home: 'முகப்பு',
       heritage: 'பாரம்பரியம்',
       academics: 'கல்வி',
-      staff: 'ஆசிரியர் குழாம்',
+      staff: 'பணியாளர் குழாம்',
       formerPrincipals: 'முன்னாள் அதிபர்கள்',
       examResults: 'தேர்வு பெறுபேறுகள்',
       notices: 'அறிவிப்புகள்',
@@ -429,10 +443,15 @@ export const UI_STRINGS: Record<Language, {
       gallery: 'படத்தொகுப்பு',
       contact: 'தொடர்பு',
     },
+    common: {
+      share: 'பகிர்',
+      shareCopied: 'பகிர்வு இணைப்பு நகலெடுக்கப்பட்டது.',
+      shareFailed: 'இணைப்பை நகலெடுக்க முடியவில்லை.',
+    },
     homeGallery: {
       kicker: 'பாடசாலைச் சூழல்',
       heading: 'எமது பாடசாலையின் எழில்மிகு காட்சிகள்',
-      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் சுற்றுச்சூழல்',
+      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் சுற்றுச்சூழல்',
       viewAllGallery: 'நிகழ்வுப் படத்தொகுப்பைக் காண்க',
     },
     header: {
@@ -508,11 +527,13 @@ export const UI_STRINGS: Record<Language, {
       pathwaysHeading: 'உயர்கல்வி மற்றும் எதிர்காலப் பாதைகள்',
     },
     staff: {
-      kicker: 'தலைமைத்துவமும் ஆசிரியர் குழாமும்',
-      heading: 'அதிபர் மற்றும் கல்விசார் ஆசிரியர்கள்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் ஆரம்ப மற்றும் இடைநிலை மாணவர்களை வழிநடத்தும் அர்ப்பணிப்புள்ள ஆசிரியர் குழாம்.',
+      kicker: 'தலைமைத்துவமும் பணியாளர் குழாமும்',
+      heading: 'அதிபர் மற்றும் பணியாளர் குழாம்',
+      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் கல்வி மற்றும் நிர்வாகப் பணிகளை வழிநடத்தும் அதிபர், ஆசிரியர்கள் மற்றும் கல்விசாரா ஊழியர்களின் விபரங்கள்.',
       principalRoleLabel: 'பாடசாலைத் தலைமைத்துவம் · அதிபர்',
-      teachersHeading: 'கல்விசார் ஆசிரியர் விபரம்',
+      teachersHeading: 'ஆசிரியர்கள்',
+      nonAcademicHeading: 'கல்விசாரா ஊழியர்கள்',
+      nonAcademicEmptyState: 'கல்விசாரா ஊழியர்களின் விபரங்கள் எதுவும் சேர்க்கப்படவில்லை.',
       filters: {
         All: 'அனைவரும்',
         Primary: 'ஆரம்பப் பிரிவு',
@@ -545,7 +566,7 @@ export const UI_STRINGS: Record<Language, {
     smartSystems: {
       kicker: 'எண்ணிமப் பாடசாலைக் கட்டமைப்பு',
       heading: 'எமது ஸ்மார்ட் அமைப்புகள்',
-      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் அன்றாட நிர்வாகம், வரவுப் பதிவு, பரீட்சை அறிக்கை மற்றும் நேர ஒழுங்கமைப்பை வழிநடத்தும் எண்ணிமத் தளங்கள்.',
+      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் அன்றாட நிர்வாகம், வரவுப் பதிவு, பரீட்சை அறிக்கை மற்றும் நேர ஒழுங்கமைப்பை வழிநடத்தும் எண்ணிமத் தளங்கள்.',
       launchButton: 'தளத்தைத் திறக்க',
       comingSoon: 'இணைப்பு விரைவில்',
     },
@@ -621,7 +642,7 @@ export const UI_STRINGS: Record<Language, {
       quickLinks: 'பிரிவுகள்',
       schoolInfo: 'பாடசாலைத் தகவல்கள்',
       adminPortal: 'நிர்வாகப் பக்கம்',
-      copyright: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+      copyright: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
     },
   },
 };

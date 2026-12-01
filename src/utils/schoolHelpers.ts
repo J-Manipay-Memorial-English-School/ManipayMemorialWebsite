@@ -1,4 +1,4 @@
-import { BilingualText, Language } from '../types/school';
+import { BilingualText, Language, PublicTab } from '../types/school';
 
 /**
  * Normalizes Windows/legacy line endings (\r\n, \r) to Unix \n while preserving all line breaks.
@@ -256,4 +256,70 @@ export function readAudioFile(
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * Builds a shareable direct deep-link URL targeting a specific public tab and item ID.
+ */
+export function buildShareUrl(tab: PublicTab, itemId: string): string {
+  if (typeof window === 'undefined') return '';
+  const url = new URL(window.location.origin + '/');
+  url.searchParams.set('tab', tab);
+  url.searchParams.set('item', itemId);
+  return url.toString();
+}
+
+/**
+ * Shares an individual notice, exam result, achievement, or gallery album via native Web Share API
+ * with automatic clipboard copy fallback.
+ */
+export async function sharePortalItem(params: {
+  tab: PublicTab;
+  itemId: string;
+  title: string;
+  text?: string;
+}): Promise<'shared' | 'copied' | 'failed'> {
+  const url = buildShareUrl(params.tab, params.itemId);
+  if (!url) return 'failed';
+
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({
+        title: params.title,
+        text: params.text || params.title,
+        url,
+      });
+      return 'shared';
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        return 'shared';
+      }
+      // Fall through to clipboard copy if share sheet fails or is restricted
+    }
+  }
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      return 'copied';
+    }
+  } catch {
+    // Fallback below
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = url;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return copied ? 'copied' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
 

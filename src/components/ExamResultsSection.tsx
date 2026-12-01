@@ -1,308 +1,217 @@
-import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Award, Camera, ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import { Award, BookOpen, Medal, Share2, Trophy } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
-import { ExamCategory } from '../types/school';
-import { pickText } from '../utils/schoolHelpers';
+import { AchievementCategory, AchievementItem } from '../types/school';
+import { pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
-import { ProfileAvatar } from './ProfileAvatar';
 import { SafeImage } from './SafeImage';
 
-type FilterCategory = 'All' | ExamCategory;
+type AchievementFilter = 'All' | AchievementCategory;
 
-export const ExamResultsSection: React.FC = () => {
-  const { data, language, strings } = useSchoolData();
-  const [filter, setFilter] = useState<FilterCategory>('All');
-  const [lightboxPhotos, setLightboxPhotos] = useState<string[] | null>(null);
-  const [lightboxTitle, setLightboxTitle] = useState('');
-  const [lightboxIndex, setLightboxIndex] = useState(0);
+interface AchievementsSectionProps {
+  highlightedItemId?: string | null;
+  onClearHighlight?: () => void;
+}
 
-  const filteredResults = useMemo(() => {
-    const list =
-      filter === 'All'
-        ? data.examResults
-        : data.examResults.filter((item) => item.category === filter);
-    return [...list].sort((a, b) => Number(b.year) - Number(a.year));
-  }, [data.examResults, filter]);
+export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
+  highlightedItemId,
+  onClearHighlight,
+}) => {
+  const { data, language, strings, showToast } = useSchoolData();
+  const [filter, setFilter] = useState<AchievementFilter>('All');
+  const [activeHighlightId, setActiveHighlightId] = useState<string | null>(null);
 
-  const categories: { id: FilterCategory; label: string }[] = [
-    { id: 'All', label: strings.examResults.categories.All },
-    { id: 'Scholarship', label: strings.examResults.categories.Scholarship },
-    { id: 'O/L', label: strings.examResults.categories['O/L'] },
-    { id: 'A/L', label: strings.examResults.categories['A/L'] },
-  ];
+  useEffect(() => {
+    if (!highlightedItemId) return;
+    const exists = data.achievements.some((item) => item.id === highlightedItemId);
+    if (!exists) return;
 
-  const getCategoryLabel = (category: ExamCategory) => {
-    return strings.examResults.categories[category];
+    setFilter('All');
+    setActiveHighlightId(highlightedItemId);
+
+    const scrollTimer = window.setTimeout(() => {
+      const el = document.getElementById(`share-achievements-${highlightedItemId}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+
+    const clearTimer = window.setTimeout(() => {
+      setActiveHighlightId(null);
+      onClearHighlight?.();
+    }, 3600);
+
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightedItemId, data.achievements, onClearHighlight]);
+
+  const filtered = useMemo(() => {
+    if (filter === 'All') return data.achievements;
+    return data.achievements.filter((a) => a.category === filter);
+  }, [data.achievements, filter]);
+
+  const categories: AchievementFilter[] = ['All', 'Academic', 'Sports', 'Co-Curricular'];
+
+  const getIcon = (cat: AchievementCategory) => {
+    if (cat === 'Sports') return Trophy;
+    if (cat === 'Co-Curricular') return Award;
+    return BookOpen;
   };
 
-  const openPhotoLightbox = (photos: string[], index: number, title: string) => {
-    setLightboxPhotos(photos);
-    setLightboxIndex(index);
-    setLightboxTitle(title);
+  const handleShareAchievement = async (item: AchievementItem) => {
+    const titleText = pickText(item.title, language);
+    const descText = pickText(item.description, language);
+    const outcome = await sharePortalItem({
+      tab: 'achievements',
+      itemId: item.id,
+      title: titleText,
+      text: descText || titleText,
+    });
+    if (outcome === 'copied') {
+      showToast(strings.common.shareCopied);
+    } else if (outcome === 'failed') {
+      showToast(strings.common.shareFailed, 'error');
+    }
   };
 
   return (
-    <section
-      id="exam-results"
-      className="py-14 lg:py-20 bg-[#FBF9F5] dark:bg-stone-950 min-h-[72vh]"
-    >
+    <section id="achievements" className="py-14 lg:py-20 bg-[#FBF9F5] dark:bg-stone-950 min-h-[72vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <p className="text-xs uppercase tracking-widest font-semibold text-stone-500 dark:text-stone-400 mb-2">
-            {strings.examResults.kicker}
+            {strings.achievements.kicker}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-stone-50 mb-3">
-            {strings.examResults.heading}
+            {strings.achievements.heading}
           </h2>
           <p className="text-stone-600 dark:text-stone-300 text-base leading-relaxed">
-            {strings.examResults.subtitle}
+            {strings.achievements.subtitle}
           </p>
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Centered Sub-Navigation Filter Row */}
         <div className="flex justify-center mb-10">
           <div
             className="flex flex-wrap justify-center gap-2 p-1.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200 dark:border-stone-800"
             role="tablist"
-            aria-label={strings.examResults.heading}
+            aria-label={strings.achievements.heading}
           >
             {categories.map((cat) => {
-              const active = filter === cat.id;
+              const active = filter === cat;
               return (
                 <button
-                  key={cat.id}
+                  key={cat}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setFilter(cat.id)}
+                  onClick={() => setFilter(cat)}
                   className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-white dark:bg-stone-800 text-stone-950 dark:text-white shadow-sm'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                   }`}
                 >
-                  {cat.label}
+                  {strings.achievements.categories[cat]}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Year-wise Exam Result Cards */}
-        {filteredResults.length === 0 ? (
-          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-12 text-center text-sm text-stone-500 dark:text-stone-400">
-            {strings.examResults.emptyState}
-          </div>
-        ) : (
-          <div className="space-y-8">
-            {filteredResults.map((result, idx) => {
-              const summaryText = pickText(result.summary, language);
-              const categoryTitle = `${getCategoryLabel(result.category)} — ${result.year}`;
-              const photos = (result.photos || []).filter(Boolean);
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          {filtered.map((item, idx) => {
+            const Icon = getIcon(item.category);
+            const titleText = pickText(item.title, language);
+            const distinctionText = pickText(item.distinction, language);
+            const descriptionText = pickText(item.description, language);
+            const recipientText = pickText(item.recipient, language);
 
-              return (
-                <motion.article
-                  key={result.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-30px' }}
-                  transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.14) }}
-                  className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden shadow-sm"
-                >
-                  {/* Card Header: Category + Year + Pass Percentage */}
-                  <div className="p-6 sm:p-8 border-b border-stone-100 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-stone-50/70 dark:bg-stone-900/60">
-                    <div className="space-y-1.5">
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                        <Award
-                          className="w-4 h-4 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
-                          aria-hidden="true"
-                        />
-                        <span>{getCategoryLabel(result.category)}</span>
-                      </div>
-                      <h3 className="font-display text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-stone-50">
-                        {categoryTitle}
-                      </h3>
-                      {summaryText && (
-                        <FormattedText
-                          text={summaryText}
-                          className="space-y-2 text-sm text-stone-600 dark:text-stone-300 leading-relaxed max-w-3xl pt-1"
-                        />
-                      )}
-                    </div>
-
-                    {/* Prominent Pass Percentage Stat Badge */}
-                    <div
-                      className="shrink-0 rounded-xl px-5 py-3.5 border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-center sm:min-w-[148px]"
-                      style={{ boxShadow: '0 2px 10px -4px rgba(0,0,0,0.06)' }}
-                    >
-                      <div
-                        className="font-display text-2xl sm:text-3xl font-bold font-mono-num"
-                        style={{ color: 'var(--brand-primary)' }}
-                      >
-                        <span className="dark:text-[var(--brand-accent)]">
-                          {result.passPercentage}
-                        </span>
-                      </div>
-                      <div className="text-[11px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400 mt-0.5">
-                        {strings.examResults.passRateLabel}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Body: Top Performers & Optional Celebration Photos */}
-                  <div className="p-6 sm:p-8 space-y-7">
-                    {result.topPerformers.length > 0 && (
-                      <div>
-                        <div className="flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-stone-500 dark:text-stone-400 mb-4">
-                          <Sparkles
-                            className="w-3.5 h-3.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
-                            aria-hidden="true"
-                          />
-                          <span>{strings.examResults.topPerformersHeading}</span>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-                          {result.topPerformers.map((performer) => {
-                            const performerName = pickText(performer.name, language);
-                            const performerAchievement = pickText(performer.achievement, language);
-                            return (
-                              <div
-                                key={performer.id}
-                                className="flex items-center gap-3.5 p-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950"
-                              >
-                                <div className="w-12 h-12 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
-                                  <ProfileAvatar
-                                    photoUrl={performer.photoUrl}
-                                    defaultAvatar={performer.defaultAvatar}
-                                    name={performerName}
-                                    iconSizeClass="w-6 h-6"
-                                  />
-                                </div>
-
-                                <div className="min-w-0">
-                                  <h4 className="font-semibold text-sm text-stone-900 dark:text-stone-100 truncate">
-                                    {performerName}
-                                  </h4>
-                                  <p className="text-xs font-medium text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mt-0.5 leading-snug">
-                                    {performerAchievement}
-                                  </p>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {photos.length > 0 && (
-                      <div className="pt-5 border-t border-stone-100 dark:border-stone-800">
-                        <div className="flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-stone-500 dark:text-stone-400 mb-4">
-                          <Camera
-                            className="w-3.5 h-3.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
-                            aria-hidden="true"
-                          />
-                          <span>{strings.examResults.photosHeading}</span>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
-                          {photos.map((photoUrl, photoIdx) => (
-                            <button
-                              key={`${result.id}-photo-${photoIdx}`}
-                              type="button"
-                              onClick={() => openPhotoLightbox(photos, photoIdx, categoryTitle)}
-                              className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-                            >
-                              <SafeImage
-                                src={photoUrl}
-                                alt={`${categoryTitle} highlight ${photoIdx + 1}`}
-                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </motion.article>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Photo Lightbox */}
-      <AnimatePresence>
-        {lightboxPhotos && lightboxPhotos.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-stone-950/90 backdrop-blur-sm flex items-center justify-center p-4"
-            onClick={() => setLightboxPhotos(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={lightboxTitle}
-          >
-            <div
-              className="relative max-w-4xl w-full flex flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => setLightboxPhotos(null)}
-                className="self-end mb-3 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
-                aria-label={strings.gallery.close}
+            return (
+              <motion.article
+                key={item.id}
+                id={`share-achievements-${item.id}`}
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-30px' }}
+                transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.14) }}
+                className={`rounded-xl border bg-white dark:bg-stone-900 overflow-hidden flex flex-col transition-shadow ${
+                  activeHighlightId === item.id
+                    ? 'border-[var(--brand-primary)] dark:border-[var(--brand-accent)] ring-2 ring-[var(--brand-primary)]/40 dark:ring-[var(--brand-accent)]/40'
+                    : 'border-stone-200 dark:border-stone-800'
+                }`}
               >
-                <X className="w-5 h-5" />
-              </button>
+                {item.photoUrl && (
+                  <div className="aspect-[16/9] w-full bg-stone-100 dark:bg-stone-800 overflow-hidden border-b border-stone-200 dark:border-stone-800">
+                    <SafeImage
+                      src={item.photoUrl}
+                      alt={titleText}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
 
-              <div className="relative w-full aspect-[16/10] max-h-[75vh] rounded-xl overflow-hidden bg-stone-900 border border-white/10">
-                <SafeImage
-                  src={lightboxPhotos[lightboxIndex]}
-                  alt={`${lightboxTitle} (${lightboxIndex + 1})`}
-                  className="w-full h-full object-contain"
-                />
+                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 mb-4">
+                      <div className="text-xs text-stone-500 dark:text-stone-400 flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
+                          {strings.achievements.categories[item.category]}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-num">{item.year}</span>
+                        {distinctionText && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{distinctionText}</span>
+                          </>
+                        )}
+                      </div>
+                      <div
+                        className="p-2 rounded-lg text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0"
+                        style={{ backgroundColor: 'var(--brand-primary-soft)' }}
+                      >
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                    </div>
 
-                {lightboxPhotos.length > 1 && (
-                  <>
+                    <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2">
+                      {titleText}
+                    </h3>
+
+                    <FormattedText
+                      text={descriptionText}
+                      className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5"
+                    />
+                  </div>
+
+                  <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                    {recipientText ? (
+                      <div className="flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-200 min-w-0">
+                        <Medal className="w-4 h-4 text-[var(--brand-accent)] shrink-0" aria-hidden="true" />
+                        <span className="break-words">{recipientText}</span>
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+
                     <button
                       type="button"
-                      onClick={() =>
-                        setLightboxIndex((prev) =>
-                          prev === 0 ? lightboxPhotos.length - 1 : prev - 1
-                        )
-                      }
-                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-stone-950/70 text-white hover:bg-stone-950 transition-colors cursor-pointer"
-                      aria-label={strings.gallery.previous}
+                      onClick={() => void handleShareAchievement(item)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 ml-auto"
+                      aria-label={`${strings.common.share}: ${titleText}`}
                     >
-                      <ChevronLeft className="w-5 h-5" />
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{strings.common.share}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightboxIndex((prev) => (prev + 1) % lightboxPhotos.length)
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-stone-950/70 text-white hover:bg-stone-950 transition-colors cursor-pointer"
-                      aria-label={strings.gallery.next}
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <div className="mt-4 text-center text-sm text-stone-200">
-                <span>{lightboxTitle}</span>
-                {lightboxPhotos.length > 1 && (
-                  <span className="ml-2 font-mono-num text-xs text-stone-400">
-                    ({lightboxIndex + 1} / {lightboxPhotos.length})
-                  </span>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 };
+

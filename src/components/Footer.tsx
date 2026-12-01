@@ -35,12 +35,12 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
   return (
     <footer className="bg-stone-950 text-stone-300 border-t border-stone-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-stone-800">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 pb-10 border-b border-stone-800">
           {/* School Identity & Brand Summary */}
-          <div className={columns.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}>
-            <div className="flex items-center gap-3 mb-4">
+          <div className={columns.length > 0 ? 'lg:col-span-5 space-y-4 min-w-0' : 'lg:col-span-12 space-y-4 min-w-0'}>
+            <div className="flex items-center gap-3">
               <SchoolCrest className="w-9 h-9 shrink-0" />
-              <span className="font-display text-lg font-semibold text-white">
+              <span className="font-display text-base sm:text-lg font-semibold text-white leading-snug">
                 {pickText(data.schoolName, language)}
               </span>
             </div>
@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
             )}
 
             {footer?.showSocialLinks !== false && socialLinks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 mt-5">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 {socialLinks.map((link) => {
                   const labelText = pickText(link.label, language) || link.platform;
                   const isExternal = /^https?:\/\//i.test(link.url);
@@ -75,16 +75,16 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
 
           {/* Dynamic Footer Columns */}
           {columns.length > 0 && (
-            <div className={`lg:col-span-7 grid ${columnsGridClass} gap-8`}>
+            <div className={`lg:col-span-7 grid ${columnsGridClass} gap-8 sm:gap-10 min-w-0`}>
               {columns.map((col) => {
                 const colTitle = pickText(col.title, language);
                 const listLayout =
                   col.layout === 'two-col'
-                    ? 'grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm'
-                    : 'space-y-2.5 text-sm';
+                    ? 'grid grid-cols-2 gap-x-5 sm:gap-x-6 gap-y-2.5 text-sm'
+                    : 'space-y-3 text-sm leading-relaxed';
 
                 return (
-                  <div key={col.id}>
+                  <div key={col.id} className="min-w-0">
                     {colTitle && (
                       <h3 className="text-xs uppercase tracking-widest font-semibold text-stone-400 mb-4">
                         {colTitle}
@@ -97,11 +97,11 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
 
                         if (item.linkType === 'tab' && item.tab) {
                           return (
-                            <li key={item.id}>
+                            <li key={item.id} className="min-w-0">
                               <button
                                 type="button"
                                 onClick={() => onSelectTab(item.tab!)}
-                                className="hover:text-white transition-colors text-left cursor-pointer"
+                                className="hover:text-white transition-colors text-left leading-snug cursor-pointer"
                               >
                                 {labelText}
                               </button>
@@ -112,16 +112,16 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
                         if (item.linkType === 'url' && item.url?.trim()) {
                           const isExternal = /^https?:\/\//i.test(item.url);
                           return (
-                            <li key={item.id}>
+                            <li key={item.id} className="min-w-0">
                               <a
                                 href={item.url}
                                 target={isExternal ? '_blank' : undefined}
                                 rel={isExternal ? 'noopener noreferrer' : undefined}
-                                className="inline-flex items-center gap-1 hover:text-white transition-colors text-stone-400 break-words"
+                                className="inline-flex items-start gap-1.5 hover:text-white transition-colors text-stone-400 [overflow-wrap:anywhere]"
                               >
                                 <span>{labelText}</span>
                                 {isExternal && (
-                                  <ExternalLink className="w-3 h-3 shrink-0 opacity-70" aria-hidden="true" />
+                                  <ExternalLink className="w-3 h-3 shrink-0 mt-1 opacity-70" aria-hidden="true" />
                                 )}
                               </a>
                             </li>
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
                         }
 
                         return (
-                          <li key={item.id} className="text-stone-400 break-words">
+                          <li key={item.id} className="text-stone-400 leading-relaxed [overflow-wrap:anywhere]">
                             {labelText}
                           </li>
                         );
@@ -142,8 +142,8 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
           )}
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-          <p>
+        <div className="pt-8 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 text-center sm:text-left">
+          <p className="leading-relaxed">
             {showYear ? `© ${new Date().getFullYear()} ` : ''}
             {copyrightText}
           </p>
@@ -151,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 text-stone-400 hover:text-white transition-colors cursor-pointer py-1 px-2 rounded"
+            className="inline-flex items-center gap-1.5 text-stone-400 hover:text-white transition-colors cursor-pointer py-1.5 px-2.5 rounded shrink-0"
           >
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{adminLabelText}</span>

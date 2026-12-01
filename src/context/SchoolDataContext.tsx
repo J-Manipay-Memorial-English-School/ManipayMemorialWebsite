@@ -27,6 +27,7 @@ import {
   HeroConfig,
   InquiryMessage,
   Language,
+  NonAcademicStaffMember,
   NoticeItem,
   PrincipalConfig,
   SchoolData,
@@ -125,6 +126,9 @@ interface SchoolDataContextValue {
   upsertStaffMember: (member: StaffMember) => Promise<void>;
   deleteStaffMember: (id: string) => Promise<void>;
   reorderStaffMember: (id: string, direction: 'up' | 'down') => Promise<void>;
+  upsertNonAcademicStaffMember: (member: NonAcademicStaffMember) => Promise<void>;
+  deleteNonAcademicStaffMember: (id: string) => Promise<void>;
+  reorderNonAcademicStaffMember: (id: string, direction: 'up' | 'down') => Promise<void>;
   upsertFormerPrincipal: (item: FormerPrincipal) => Promise<void>;
   deleteFormerPrincipal: (id: string) => Promise<void>;
   reorderFormerPrincipal: (id: string, direction: 'up' | 'down') => Promise<void>;
@@ -581,6 +585,46 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const upsertNonAcademicStaffMember = useCallback(
+    async (member: NonAcademicStaffMember) => {
+      const exists = data.nonAcademicStaffMembers.some((s) => s.id === member.id);
+      const nonAcademicStaffMembers = exists
+        ? data.nonAcademicStaffMembers.map((s) => (s.id === member.id ? member : s))
+        : [member, ...data.nonAcademicStaffMembers];
+      await saveAndSync({ ...data, nonAcademicStaffMembers });
+      showToast(
+        exists
+          ? 'Non-academic staff profile updated.'
+          : 'New non-academic staff profile added.'
+      );
+    },
+    [data, saveAndSync, showToast]
+  );
+
+  const deleteNonAcademicStaffMember = useCallback(
+    async (id: string) => {
+      const nonAcademicStaffMembers = data.nonAcademicStaffMembers.filter((s) => s.id !== id);
+      await saveAndSync({ ...data, nonAcademicStaffMembers });
+      showToast('Non-academic staff profile removed.', 'info');
+    },
+    [data, saveAndSync, showToast]
+  );
+
+  const reorderNonAcademicStaffMember = useCallback(
+    async (id: string, direction: 'up' | 'down') => {
+      const list = [...data.nonAcademicStaffMembers];
+      const idx = list.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const [moved] = list.splice(idx, 1);
+      list.splice(targetIdx, 0, moved);
+      await saveAndSync({ ...data, nonAcademicStaffMembers: list });
+      showToast('Non-academic staff order updated.');
+    },
+    [data, saveAndSync, showToast]
+  );
+
   const upsertFormerPrincipal = useCallback(
     async (item: FormerPrincipal) => {
       const exists = data.formerPrincipals.some((p) => p.id === item.id);
@@ -806,6 +850,9 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         upsertStaffMember,
         deleteStaffMember,
         reorderStaffMember,
+        upsertNonAcademicStaffMember,
+        deleteNonAcademicStaffMember,
+        reorderNonAcademicStaffMember,
         upsertFormerPrincipal,
         deleteFormerPrincipal,
         reorderFormerPrincipal,

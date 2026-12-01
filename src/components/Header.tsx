@@ -46,8 +46,8 @@ export const Header: React.FC<HeaderProps> = ({
           className="w-full text-white text-xs sm:text-[13px] py-2 border-b border-white/15 overflow-hidden"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-4">
-            <span className="font-semibold tracking-wide shrink-0 uppercase text-[11px] opacity-90 border-r border-white/25 pr-3">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-2.5 sm:gap-4">
+            <span className="font-semibold tracking-wide shrink-0 uppercase text-[10px] sm:text-[11px] opacity-90 border-r border-white/25 pr-2.5 sm:pr-3">
               {pickText(data.headerTickerLabel, language) || strings.header.tickerLabel}
             </span>
             <div className="flex-1 overflow-hidden">
@@ -71,20 +71,20 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Sticky Glassmorphic Navbar */}
       <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-[#FBF9F5]/90 dark:bg-stone-950/90 border-b border-stone-200/80 dark:border-stone-800/80 transition-colors duration-200">
-        <div className="max-w-[1400px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-1.5 xl:gap-3">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 xl:gap-3">
           {/* Brand Zone: Crest + Compact Single-Line Title */}
           <button
             type="button"
             onClick={() => handleNavClick('home')}
             title={pickText(data.schoolName, language)}
-            className="flex items-center gap-2 min-w-0 shrink-0 text-left group cursor-pointer px-1.5 py-1 -ml-1.5 rounded-xl hover:bg-stone-100/80 dark:hover:bg-stone-900/70 transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+            className="flex items-center gap-2 min-w-0 flex-1 lg:flex-none lg:shrink-0 text-left group cursor-pointer px-1.5 py-1 -ml-1.5 rounded-xl hover:bg-stone-100/80 dark:hover:bg-stone-900/70 transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
             <SchoolCrest className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 transition-transform duration-150 group-hover:scale-105" />
             <span
-              className={`font-display font-semibold tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap truncate ${
+              className={`font-display font-semibold tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap truncate min-w-0 ${
                 language === 'ta'
-                  ? 'text-[11.5px] sm:text-[12.5px] max-w-[105px] sm:max-w-[125px] xl:max-w-[155px]'
-                  : 'text-sm sm:text-[15px] max-w-[140px] sm:max-w-[175px] xl:max-w-[205px]'
+                  ? 'text-[11.5px] sm:text-[12.5px] lg:max-w-[130px] xl:max-w-[155px]'
+                  : 'text-xs sm:text-[15px] lg:max-w-[165px] xl:max-w-[205px]'
               }`}
             >
               {pickText(data.shortName, language)}
@@ -130,11 +130,11 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Utility Controls: Search, Bilingual Switch, Light/Dark Toggle */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-1.5 p-2 xl:px-2.5 xl:py-1.5 rounded-lg text-xs font-medium text-stone-700 dark:text-stone-200 bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 p-2 xl:px-2.5 xl:py-1.5 rounded-lg text-xs font-medium text-stone-700 dark:text-stone-200 bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               aria-label={strings.header.searchTitle}
             >
               <Search className="w-3.5 h-3.5" aria-hidden="true" />
@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-100 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-100 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Switch language between English and Tamil"
             >
               <Globe
@@ -200,7 +200,9 @@ export const Header: React.FC<HeaderProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
-                      className={`text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                      className={`text-left px-3 py-2.5 rounded-lg font-medium leading-snug transition-colors cursor-pointer ${
+                        language === 'ta' ? 'text-[13px]' : 'text-sm'
+                      } ${
                         isActive
                           ? 'text-white font-semibold'
                           : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
