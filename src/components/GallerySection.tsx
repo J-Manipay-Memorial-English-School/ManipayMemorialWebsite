@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Expand, Images, Share2, X } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { GalleryCategory, GalleryPhoto } from '../types/school';
-import { pickText, sharePortalItem } from '../utils/schoolHelpers';
+import { hasAnyText, pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 import { SafeImage } from './SafeImage';
 
@@ -78,11 +78,14 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
 
   const handleShareAlbum = async (album: GalleryPhoto) => {
     const captionText = pickText(album.caption, language);
+    const descriptionText = hasAnyText(album.description)
+      ? pickText(album.description, language)
+      : '';
     const outcome = await sharePortalItem({
       tab: 'gallery',
       itemId: album.id,
       title: captionText || strings.gallery.heading,
-      text: captionText,
+      text: descriptionText || captionText,
       lang: language,
     });
     if (outcome === 'copied') {
@@ -147,6 +150,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredAlbums.map((album, idx) => {
             const captionText = pickText(album.caption, language);
+            const descriptionText = hasAnyText(album.description)
+              ? pickText(album.description, language)
+              : '';
             const totalCount =
               album.photos && album.photos.length > 0 ? album.photos.length : 1;
 
@@ -217,9 +223,14 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                         </>
                       )}
                     </div>
-                    <p className="whitespace-pre-line text-sm font-medium text-stone-800 dark:text-stone-100 leading-snug line-clamp-2">
+                    <p className="whitespace-pre-line text-sm font-medium text-stone-800 dark:text-stone-100 leading-snug line-clamp-2 break-words">
                       {captionText}
                     </p>
+                    {descriptionText && (
+                      <p className="whitespace-pre-line text-xs text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2 mt-1.5 break-words">
+                        {descriptionText}
+                      </p>
+                    )}
                   </button>
 
                   <div className="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end">
@@ -335,13 +346,20 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             </div>
 
             <div
-              className="max-w-4xl w-full mx-auto text-center text-white space-y-3"
+              className="max-w-4xl w-full mx-auto text-center text-white space-y-2.5"
               onClick={(e) => e.stopPropagation()}
             >
               <FormattedText
                 text={pickText(activeAlbum.caption, language)}
-                className="space-y-2 text-sm sm:text-base text-stone-200 leading-relaxed"
+                className="space-y-1.5 text-sm sm:text-base font-semibold text-white leading-snug break-words"
               />
+
+              {hasAnyText(activeAlbum.description) && (
+                <FormattedText
+                  text={pickText(activeAlbum.description, language)}
+                  className="space-y-1.5 text-xs sm:text-sm text-stone-300 leading-relaxed max-h-24 sm:max-h-32 overflow-y-auto px-2 break-words"
+                />
+              )}
 
               {albumPhotos.length > 1 && (
                 <div className="flex items-center justify-center gap-2 overflow-x-auto py-1">

@@ -104,6 +104,7 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
       url: '',
       photos: [],
       caption: { en: '', ta: '' },
+      description: { en: '', ta: '' },
       category: 'Seminars',
       date: new Date().toISOString().slice(0, 10),
     });
@@ -203,12 +204,15 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
         ? editingAlbum.url
         : currentPhotos[0];
 
+    const cleanedDescription = cleanBilingual(editingAlbum.description);
+
     try {
       await upsertGalleryPhoto({
         ...editingAlbum,
         url: coverUrl,
         photos: currentPhotos,
         caption: cleanBilingual(editingAlbum.caption),
+        description: hasAnyText(cleanedDescription) ? cleanedDescription : undefined,
       });
       setEditingAlbum(null);
       setIsCreatingAlbum(false);
@@ -892,6 +896,49 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                  Event Description (English, Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingAlbum.description?.en || ''}
+                  onChange={(e) =>
+                    setEditingAlbum({
+                      ...editingAlbum,
+                      description: {
+                        en: e.target.value,
+                        ta: editingAlbum.description?.ta || '',
+                      },
+                    })
+                  }
+                  placeholder="Optional event highlights, guest speakers, or details..."
+                  className="w-full px-3 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                  Event Description (தமிழ், Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingAlbum.description?.ta || ''}
+                  onChange={(e) =>
+                    setEditingAlbum({
+                      ...editingAlbum,
+                      description: {
+                        en: editingAlbum.description?.en || '',
+                        ta: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="நிகழ்வின் மேலதிக விபரங்கள் (விரும்பினால்)..."
+                  className="w-full px-3 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950"
+                />
+              </div>
+            </div>
+
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
@@ -955,6 +1002,11 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
                       <p className="text-xs font-medium text-stone-800 dark:text-stone-100 line-clamp-2 mt-0.5">
                         {pickText(photo.caption, 'en')}
                       </p>
+                      {hasAnyText(photo.description) && (
+                        <p className="text-[11px] text-stone-500 dark:text-stone-400 line-clamp-2 mt-1">
+                          {pickText(photo.description, 'en')}
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100 dark:border-stone-800">
                       <DragHandle
@@ -978,6 +1030,7 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
                             setIsCreatingAlbum(false);
                             setEditingAlbum({
                               ...photo,
+                              description: photo.description ?? { en: '', ta: '' },
                               photos:
                                 photo.photos && photo.photos.length > 0
                                   ? [...photo.photos]

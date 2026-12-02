@@ -64,6 +64,7 @@ interface GalleryPhotoLike {
   url?: unknown;
   photos?: unknown[];
   caption?: BilingualTextLike;
+  description?: BilingualTextLike;
   category?: unknown;
   date?: unknown;
 }
@@ -441,10 +442,13 @@ export function resolveOpenGraphMeta(params: {
     const match = schoolData.gallery.find((g) => g?.id === itemId);
     if (match) {
       const caption = pickBilingual(match.caption, lang);
+      const description = pickBilingual(match.description, lang);
       const date = asTrimmedString(match.date);
       if (caption) {
         ogTitle = `${truncateClean(caption, 72)} | ${schoolName}`;
-        ogDescription = truncateClean([date, caption].filter(Boolean).join(' · '));
+        ogDescription = truncateClean([date, description || caption].filter(Boolean).join(' · '));
+      } else if (description) {
+        ogDescription = truncateClean([date, description].filter(Boolean).join(' · '));
       }
 
       const coverImg = toSocialPreviewImageUrl(match.url, origin);

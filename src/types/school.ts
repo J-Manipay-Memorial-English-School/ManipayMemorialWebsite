@@ -112,6 +112,7 @@ export interface GalleryPhoto {
   url: string;
   photos?: string[];
   caption: BilingualText;
+  description?: BilingualText;
   category: GalleryCategory;
   date: string;
 }
