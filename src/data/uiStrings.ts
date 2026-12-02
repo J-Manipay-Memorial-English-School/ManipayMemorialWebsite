@@ -156,6 +156,8 @@ export const UI_STRINGS: Record<Language, {
     closeDrawer: string;
     emptyState: string;
     referenceLabel: string;
+    publishedLabel: string;
+    publishedDateLabel: string;
     viewAttachment: string;
     downloadAttachment: string;
     attachmentLabel: string;
@@ -352,7 +354,7 @@ export const UI_STRINGS: Record<Language, {
       kicker: 'Digital School Infrastructure',
       heading: 'Our Smart Systems',
       subtitle: 'Integrated in-house digital platforms powering daily administration, attendance tracking, examinations, and timetabling at J/Manipay Memorial English School.',
-      launchButton: 'View Demo',
+      launchButton: 'Open System',
       comingSoon: 'Portal Link Pending',
     },
     notices: {
@@ -371,6 +373,8 @@ export const UI_STRINGS: Record<Language, {
       closeDrawer: 'Close',
       emptyState: 'No notices match your current filter or keyword.',
       referenceLabel: 'Ref',
+      publishedLabel: 'Published',
+      publishedDateLabel: 'Published Date',
       viewAttachment: 'View / Download Attachment',
       downloadAttachment: 'Download File',
       attachmentLabel: 'Attached Document',
@@ -586,6 +590,8 @@ export const UI_STRINGS: Record<Language, {
       closeDrawer: 'மூடு',
       emptyState: 'உங்கள் தேடலுக்குப் பொருத்தமான அறிவிப்புகள் இல்லை.',
       referenceLabel: 'குறிப்பு',
+      publishedLabel: 'வெளியிடப்பட்டது',
+      publishedDateLabel: 'வெளியிடப்பட்ட தேதி',
       viewAttachment: 'இணைப்பைக் காண்க / பதிவிறக்குக',
       downloadAttachment: 'கோப்பைப் பதிவிறக்குக',
       attachmentLabel: 'இணைக்கப்பட்ட ஆவணம்',

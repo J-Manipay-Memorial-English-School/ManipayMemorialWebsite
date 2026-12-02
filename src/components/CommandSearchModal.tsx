@@ -64,7 +64,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
           id: `res-${notice.id}`,
           group: strings.nav.notices,
           title: pickText(notice.title, language),
-          subtitle: `${notice.category} · ${notice.date} · ${notice.referenceCode}`,
+          subtitle: `${strings.notices.categories[notice.category]} · ${strings.notices.publishedLabel}: ${notice.date} · ${notice.referenceCode}`,
           icon: 'notice',
           action: () => {
             onClose();

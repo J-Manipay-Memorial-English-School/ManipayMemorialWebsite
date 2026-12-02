@@ -434,7 +434,7 @@ export const AdminFooterPanel: React.FC = () => {
               type="text"
               value={copyrightText.ta}
               onChange={(e) => setCopyrightText({ ...copyrightText, ta: e.target.value })}
-              placeholder="உ-ம்: யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும்..."
+              placeholder="உ-ம்: யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும்..."
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950"
             />
           </div>

@@ -173,7 +173,7 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                       </span>
                       <span aria-hidden="true">·</span>
                       <time className="font-mono-num" dateTime={notice.date}>
-                        {notice.date}
+                        {strings.notices.publishedLabel}: {notice.date}
                       </time>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono-num">
@@ -277,7 +277,10 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-stone-200 dark:border-stone-800">
                   <div className="text-xs font-mono-num text-stone-500 dark:text-stone-400 min-w-0 break-words">
-                    {selectedNotice.referenceCode} · {selectedNotice.date}
+                    {selectedNotice.referenceCode} ·{' '}
+                    <time dateTime={selectedNotice.date}>
+                      {strings.notices.publishedDateLabel}: {selectedNotice.date}
+                    </time>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 ml-auto shrink-0 max-w-full">
                     <button

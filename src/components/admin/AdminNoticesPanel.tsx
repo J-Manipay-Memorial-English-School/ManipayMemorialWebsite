@@ -221,7 +221,7 @@ export const AdminNoticesPanel: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
-                Date
+                Published Date
               </label>
               <input
                 type="date"
@@ -517,7 +517,7 @@ export const AdminNoticesPanel: React.FC = () => {
                       {notice.category}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono-num">{notice.date}</span>
+                    <span className="font-mono-num">Published: {notice.date}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-num">{notice.referenceCode}</span>
                     {notice.pinned && (
