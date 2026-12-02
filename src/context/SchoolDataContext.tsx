@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { DEFAULT_SCHOOL_DATA } from '../data/defaultSchoolData';
 import { UI_STRINGS } from '../data/uiStrings';
 import {
@@ -117,24 +117,32 @@ interface SchoolDataContextValue {
   upsertNotice: (notice: NoticeItem) => Promise<void>;
   deleteNotice: (id: string) => Promise<void>;
   togglePinNotice: (id: string) => Promise<void>;
+  reorderNotices: (notices: NoticeItem[]) => Promise<void>;
   upsertAchievement: (achievement: AchievementItem) => Promise<void>;
   deleteAchievement: (id: string) => Promise<void>;
+  reorderAchievements: (achievements: AchievementItem[]) => Promise<void>;
   upsertGalleryPhoto: (photo: GalleryPhoto) => Promise<void>;
   deleteGalleryPhoto: (id: string) => Promise<void>;
+  reorderGalleryPhotos: (gallery: GalleryPhoto[]) => Promise<void>;
   upsertSchoolGlimpse: (photo: SchoolGlimpse) => Promise<void>;
   deleteSchoolGlimpse: (id: string) => Promise<void>;
   reorderSchoolGlimpse: (id: string, direction: 'up' | 'down') => Promise<void>;
+  reorderSchoolGlimpses: (schoolGlimpses: SchoolGlimpse[]) => Promise<void>;
   upsertStaffMember: (member: StaffMember) => Promise<void>;
   deleteStaffMember: (id: string) => Promise<void>;
   reorderStaffMember: (id: string, direction: 'up' | 'down') => Promise<void>;
+  reorderStaffMembers: (staffMembers: StaffMember[]) => Promise<void>;
   upsertNonAcademicStaffMember: (member: NonAcademicStaffMember) => Promise<void>;
   deleteNonAcademicStaffMember: (id: string) => Promise<void>;
   reorderNonAcademicStaffMember: (id: string, direction: 'up' | 'down') => Promise<void>;
+  reorderNonAcademicStaffMembers: (members: NonAcademicStaffMember[]) => Promise<void>;
   upsertFormerPrincipal: (item: FormerPrincipal) => Promise<void>;
   deleteFormerPrincipal: (id: string) => Promise<void>;
   reorderFormerPrincipal: (id: string, direction: 'up' | 'down') => Promise<void>;
+  reorderFormerPrincipals: (formerPrincipals: FormerPrincipal[]) => Promise<void>;
   upsertExamResult: (result: ExamResultItem) => Promise<void>;
   deleteExamResult: (id: string) => Promise<void>;
+  reorderExamResults: (examResults: ExamResultItem[]) => Promise<void>;
   updateAcademicsConfig: (
     academicsConfig: AcademicsConfig,
     academicsOverride?: AcademicProgram[]
@@ -142,6 +150,7 @@ interface SchoolDataContextValue {
   upsertAcademicProgram: (program: AcademicProgram) => Promise<void>;
   deleteAcademicProgram: (id: string) => Promise<void>;
   reorderAcademicProgram: (id: string, direction: 'up' | 'down') => Promise<void>;
+  reorderAcademicPrograms: (academics: AcademicProgram[]) => Promise<void>;
   updateContactInfo: (contact: ContactInfo) => Promise<void>;
   updateFooterConfig: (footer: FooterConfig) => Promise<void>;
   updateSmartSystems: (systems: SmartSystemItem[]) => Promise<void>;
@@ -157,6 +166,8 @@ const SchoolDataContext = createContext<SchoolDataContextValue | undefined>(unde
 
 export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [data, setData] = useState<SchoolData>(DEFAULT_SCHOOL_DATA);
+  const dataRef = useRef<SchoolData>(data);
+  dataRef.current = data;
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [inquiries, setInquiries] = useState<InquiryMessage[]>([]);
   const [adminPassword, setAdminPassword] = useState<string>('');
@@ -351,6 +362,7 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async (nextData: SchoolData) => {
       try {
         const saved = await persistSchoolData(nextData, adminPassword);
+        dataRef.current = saved;
         setData(saved);
         return saved;
       } catch (err) {
@@ -358,6 +370,26 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     },
     [adminPassword, handleProtectedApiError]
+  );
+
+  const saveOrderOptimistically = useCallback(
+    async (buildNext: (current: SchoolData) => SchoolData, toastMessage: string) => {
+      const previous = dataRef.current;
+      const next = buildNext(previous);
+      dataRef.current = next;
+      setData(next);
+      try {
+        const saved = await persistSchoolData(next, adminPassword);
+        dataRef.current = saved;
+        setData(saved);
+        showToast(toastMessage);
+      } catch (err) {
+        dataRef.current = previous;
+        setData(previous);
+        handleProtectedApiError(err);
+      }
+    },
+    [adminPassword, handleProtectedApiError, showToast]
   );
 
   const uploadAdminImage = useCallback(
@@ -521,6 +553,16 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderNotices = useCallback(
+    async (notices: NoticeItem[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, notices }),
+        'Notices order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const upsertAchievement = useCallback(
     async (achievement: AchievementItem) => {
       const exists = data.achievements.some((a) => a.id === achievement.id);
@@ -540,6 +582,16 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       showToast('Achievement deleted.', 'info');
     },
     [data, saveAndSync, showToast]
+  );
+
+  const reorderAchievements = useCallback(
+    async (achievements: AchievementItem[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, achievements }),
+        'Honours & achievements order updated.'
+      );
+    },
+    [saveOrderOptimistically]
   );
 
   const upsertGalleryPhoto = useCallback(
@@ -563,6 +615,16 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderGalleryPhotos = useCallback(
+    async (gallery: GalleryPhoto[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, gallery }),
+        'Event gallery album order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const upsertSchoolGlimpse = useCallback(
     async (photo: SchoolGlimpse) => {
       const exists = data.schoolGlimpses.some((g) => g.id === photo.id);
@@ -584,19 +646,30 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderSchoolGlimpses = useCallback(
+    async (schoolGlimpses: SchoolGlimpse[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, schoolGlimpses }),
+        'School Glimpses order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const reorderSchoolGlimpse = useCallback(
     async (id: string, direction: 'up' | 'down') => {
-      const list = [...data.schoolGlimpses];
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= list.length) return;
-      const [moved] = list.splice(idx, 1);
-      list.splice(targetIdx, 0, moved);
-      await saveAndSync({ ...data, schoolGlimpses: list });
-      showToast('School Glimpses order updated.');
+      await saveOrderOptimistically((current) => {
+        const list = [...current.schoolGlimpses];
+        const idx = list.findIndex((item) => item.id === id);
+        if (idx === -1) return current;
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= list.length) return current;
+        const [moved] = list.splice(idx, 1);
+        list.splice(targetIdx, 0, moved);
+        return { ...current, schoolGlimpses: list };
+      }, 'School Glimpses order updated.');
     },
-    [data, saveAndSync, showToast]
+    [saveOrderOptimistically]
   );
 
   const upsertStaffMember = useCallback(
@@ -620,19 +693,30 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderStaffMembers = useCallback(
+    async (staffMembers: StaffMember[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, staffMembers }),
+        'Staff directory order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const reorderStaffMember = useCallback(
     async (id: string, direction: 'up' | 'down') => {
-      const list = [...data.staffMembers];
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= list.length) return;
-      const [moved] = list.splice(idx, 1);
-      list.splice(targetIdx, 0, moved);
-      await saveAndSync({ ...data, staffMembers: list });
-      showToast('Staff directory order updated.');
+      await saveOrderOptimistically((current) => {
+        const list = [...current.staffMembers];
+        const idx = list.findIndex((item) => item.id === id);
+        if (idx === -1) return current;
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= list.length) return current;
+        const [moved] = list.splice(idx, 1);
+        list.splice(targetIdx, 0, moved);
+        return { ...current, staffMembers: list };
+      }, 'Staff directory order updated.');
     },
-    [data, saveAndSync, showToast]
+    [saveOrderOptimistically]
   );
 
   const upsertNonAcademicStaffMember = useCallback(
@@ -660,19 +744,30 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderNonAcademicStaffMembers = useCallback(
+    async (nonAcademicStaffMembers: NonAcademicStaffMember[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, nonAcademicStaffMembers }),
+        'Non-academic staff order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const reorderNonAcademicStaffMember = useCallback(
     async (id: string, direction: 'up' | 'down') => {
-      const list = [...data.nonAcademicStaffMembers];
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= list.length) return;
-      const [moved] = list.splice(idx, 1);
-      list.splice(targetIdx, 0, moved);
-      await saveAndSync({ ...data, nonAcademicStaffMembers: list });
-      showToast('Non-academic staff order updated.');
+      await saveOrderOptimistically((current) => {
+        const list = [...current.nonAcademicStaffMembers];
+        const idx = list.findIndex((item) => item.id === id);
+        if (idx === -1) return current;
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= list.length) return current;
+        const [moved] = list.splice(idx, 1);
+        list.splice(targetIdx, 0, moved);
+        return { ...current, nonAcademicStaffMembers: list };
+      }, 'Non-academic staff order updated.');
     },
-    [data, saveAndSync, showToast]
+    [saveOrderOptimistically]
   );
 
   const upsertFormerPrincipal = useCallback(
@@ -696,19 +791,30 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderFormerPrincipals = useCallback(
+    async (formerPrincipals: FormerPrincipal[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, formerPrincipals }),
+        'Former principals order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const reorderFormerPrincipal = useCallback(
     async (id: string, direction: 'up' | 'down') => {
-      const list = [...data.formerPrincipals];
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= list.length) return;
-      const [moved] = list.splice(idx, 1);
-      list.splice(targetIdx, 0, moved);
-      await saveAndSync({ ...data, formerPrincipals: list });
-      showToast('Former principals order updated.');
+      await saveOrderOptimistically((current) => {
+        const list = [...current.formerPrincipals];
+        const idx = list.findIndex((item) => item.id === id);
+        if (idx === -1) return current;
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= list.length) return current;
+        const [moved] = list.splice(idx, 1);
+        list.splice(targetIdx, 0, moved);
+        return { ...current, formerPrincipals: list };
+      }, 'Former principals order updated.');
     },
-    [data, saveAndSync, showToast]
+    [saveOrderOptimistically]
   );
 
   const upsertExamResult = useCallback(
@@ -730,6 +836,16 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       showToast('Exam result record removed.', 'info');
     },
     [data, saveAndSync, showToast]
+  );
+
+  const reorderExamResults = useCallback(
+    async (examResults: ExamResultItem[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, examResults }),
+        'Exam results order updated.'
+      );
+    },
+    [saveOrderOptimistically]
   );
 
   const updateAcademicsConfig = useCallback(
@@ -765,19 +881,30 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [data, saveAndSync, showToast]
   );
 
+  const reorderAcademicPrograms = useCallback(
+    async (academics: AcademicProgram[]) => {
+      await saveOrderOptimistically(
+        (current) => ({ ...current, academics }),
+        'Academic pathway card order updated.'
+      );
+    },
+    [saveOrderOptimistically]
+  );
+
   const reorderAcademicProgram = useCallback(
     async (id: string, direction: 'up' | 'down') => {
-      const list = [...data.academics];
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= list.length) return;
-      const [moved] = list.splice(idx, 1);
-      list.splice(targetIdx, 0, moved);
-      await saveAndSync({ ...data, academics: list });
-      showToast('Academic pathway card order updated.');
+      await saveOrderOptimistically((current) => {
+        const list = [...current.academics];
+        const idx = list.findIndex((item) => item.id === id);
+        if (idx === -1) return current;
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= list.length) return current;
+        const [moved] = list.splice(idx, 1);
+        list.splice(targetIdx, 0, moved);
+        return { ...current, academics: list };
+      }, 'Academic pathway card order updated.');
     },
-    [data, saveAndSync, showToast]
+    [saveOrderOptimistically]
   );
 
   const updateContactInfo = useCallback(
@@ -890,28 +1017,37 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         upsertNotice,
         deleteNotice,
         togglePinNotice,
+        reorderNotices,
         upsertAchievement,
         deleteAchievement,
+        reorderAchievements,
         upsertGalleryPhoto,
         deleteGalleryPhoto,
+        reorderGalleryPhotos,
         upsertSchoolGlimpse,
         deleteSchoolGlimpse,
         reorderSchoolGlimpse,
+        reorderSchoolGlimpses,
         upsertStaffMember,
         deleteStaffMember,
         reorderStaffMember,
+        reorderStaffMembers,
         upsertNonAcademicStaffMember,
         deleteNonAcademicStaffMember,
         reorderNonAcademicStaffMember,
+        reorderNonAcademicStaffMembers,
         upsertFormerPrincipal,
         deleteFormerPrincipal,
         reorderFormerPrincipal,
+        reorderFormerPrincipals,
         upsertExamResult,
         deleteExamResult,
+        reorderExamResults,
         updateAcademicsConfig,
         upsertAcademicProgram,
         deleteAcademicProgram,
         reorderAcademicProgram,
+        reorderAcademicPrograms,
         updateContactInfo,
         updateFooterConfig,
         updateSmartSystems,

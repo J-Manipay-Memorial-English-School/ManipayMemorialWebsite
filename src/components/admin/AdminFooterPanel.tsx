@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Edit2,
   Loader2,
   Plus,
@@ -10,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import {
   BilingualText,
   FooterColumn,
@@ -18,6 +17,7 @@ import {
   PublicTab,
 } from '../../types/school';
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 const PUBLIC_TAB_OPTIONS: { value: PublicTab; label: string }[] = [
   { value: 'home', label: 'Home Hub' },
@@ -71,6 +71,34 @@ export const AdminFooterPanel: React.FC = () => {
   }, [data.footer]);
 
   const columns = data.footer.columns || [];
+
+  const columnsSortable = usePointerSortable<FooterColumn>({
+    groupId: 'admin-footer-columns',
+    items: columns,
+    getId: (col) => col.id,
+    getLabel: (col) => pickText(col.title, 'en') || 'Footer Column',
+    onReorder: async (nextColumns) => {
+      try {
+        await updateFooterConfig({ ...data.footer, columns: nextColumns });
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
+
+  const handleReorderLinksDirect = async (
+    colId: string,
+    nextLinks: FooterLinkItem[]
+  ) => {
+    const nextColumns = columns.map((col) =>
+      col.id === colId ? { ...col, links: nextLinks } : col
+    );
+    try {
+      await updateFooterConfig({ ...data.footer, columns: nextColumns });
+    } catch {
+      // Toast handled in SchoolDataContext
+    }
+  };
 
   // --- General Footer Settings Save ---
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -348,7 +376,7 @@ export const AdminFooterPanel: React.FC = () => {
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-60 shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-60 w-full sm:w-auto shrink-0"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             {savingSettings ? (
@@ -406,7 +434,7 @@ export const AdminFooterPanel: React.FC = () => {
               type="text"
               value={copyrightText.ta}
               onChange={(e) => setCopyrightText({ ...copyrightText, ta: e.target.value })}
-              placeholder="உ-ம்: யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும்..."
+              placeholder="உ-ம்: யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும்..."
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950"
             />
           </div>
@@ -480,7 +508,7 @@ export const AdminFooterPanel: React.FC = () => {
           <button
             type="button"
             onClick={startCreateColumn}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 w-full sm:w-auto shrink-0"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -600,25 +628,37 @@ export const AdminFooterPanel: React.FC = () => {
               return (
                 <div
                   key={col.id}
-                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-4 sm:p-5 space-y-4"
+                  {...columnsSortable.getItemProps(col.id)}
+                  className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-4 sm:p-5 space-y-4 ${columnsSortable.getItemDragClass(
+                    col.id,
+                    colIdx
+                  )}`}
                 >
                   {/* Column Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200 dark:border-stone-800">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono-num text-xs font-semibold text-stone-400">
-                          Col #{String(colIdx + 1).padStart(2, '0')}
-                        </span>
-                        <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-                          {pickText(col.title, 'en')}
-                        </h4>
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
-                          {col.layout === 'two-col' ? '2-column grid' : '1-column list'}
-                        </span>
+                    <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                      <DragHandle
+                        {...columnsSortable.getHandleProps(col, colIdx)}
+                        size="xs"
+                        label="Drag to reorder footer column"
+                        className="mt-0.5 sm:mt-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono-num text-xs font-semibold text-stone-400">
+                            Col #{String(colIdx + 1).padStart(2, '0')}
+                          </span>
+                          <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                            {pickText(col.title, 'en')}
+                          </h4>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+                            {col.layout === 'two-col' ? '2-column grid' : '1-column list'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                          {col.links.length} {col.links.length === 1 ? 'item' : 'items'}
+                        </p>
                       </div>
-                      <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                        {col.links.length} {col.links.length === 1 ? 'item' : 'items'}
-                      </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -639,46 +679,35 @@ export const AdminFooterPanel: React.FC = () => {
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add Item</span>
                       </button>
-                      <button
-                        type="button"
-                        disabled={colIdx === 0}
-                        onClick={() => void handleReorderColumn(col.id, 'up')}
-                        className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                        title="Move column up / left"
-                        aria-label="Move column up"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={colIdx === columns.length - 1}
-                        onClick={() => void handleReorderColumn(col.id, 'down')}
-                        className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                        title="Move column down / right"
-                        aria-label="Move column down"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
+                      <OrderArrowButtons
+                        size="xs"
+                        index={colIdx}
+                        total={columns.length}
+                        onMoveUp={() => void handleReorderColumn(col.id, 'up')}
+                        onMoveDown={() => void handleReorderColumn(col.id, 'down')}
+                        upLabel="Move column up"
+                        downLabel="Move column down"
+                      />
                       <button
                         type="button"
                         onClick={() => {
                           setIsCreatingColumn(false);
                           setEditingColumn(col);
                         }}
-                        className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                        className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
                         title="Edit column"
                         aria-label="Edit column"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3 h-3" />
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleDeleteColumn(col.id)}
-                        className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                        className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                         title="Delete column"
                         aria-label="Delete column"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
                   </div>
@@ -831,85 +860,134 @@ export const AdminFooterPanel: React.FC = () => {
                   )}
 
                   {/* Column Links List */}
-                  {col.links.length === 0 ? (
-                    <p className="text-xs text-stone-500 dark:text-stone-400 italic py-2">
-                      No items in this column yet. Click &ldquo;Add Item&rdquo; above.
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
-                      {col.links.map((item, linkIdx) => (
-                        <div
-                          key={item.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3.5 py-2.5"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-[10px] font-mono-num font-bold uppercase px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
-                                {item.linkType === 'tab'
-                                  ? `tab:${item.tab || 'home'}`
-                                  : item.linkType}
-                              </span>
-                              <span className="text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
-                                {pickText(item.label, 'en')}
-                              </span>
-                            </div>
-                            {item.linkType === 'url' && item.url && (
-                              <p className="text-[11px] font-mono-num text-stone-500 dark:text-stone-400 truncate mt-0.5">
-                                {item.url}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
-                            <button
-                              type="button"
-                              disabled={linkIdx === 0}
-                              onClick={() => void handleReorderLink(col.id, item.id, 'up')}
-                              className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                              title="Move up"
-                              aria-label="Move footer item up"
-                            >
-                              <ArrowUp className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={linkIdx === col.links.length - 1}
-                              onClick={() => void handleReorderLink(col.id, item.id, 'down')}
-                              className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                              title="Move down"
-                              aria-label="Move footer item down"
-                            >
-                              <ArrowDown className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => startEditLink(col.id, item)}
-                              className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                              title="Edit item"
-                              aria-label="Edit footer item"
-                            >
-                              <Edit2 className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteLink(col.id, item.id)}
-                              className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                              title="Delete item"
-                              aria-label="Delete footer item"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <FooterLinksSortableList
+                    col={col}
+                    onReorderLinks={(nextLinks) =>
+                      void handleReorderLinksDirect(col.id, nextLinks)
+                    }
+                    onMoveLink={(linkId, dir) =>
+                      void handleReorderLink(col.id, linkId, dir)
+                    }
+                    onEditLink={(item) => startEditLink(col.id, item)}
+                    onDeleteLink={(linkId) => void handleDeleteLink(col.id, linkId)}
+                  />
                 </div>
               );
             })}
           </div>
         )}
       </div>
+
+      <SortableDragOverlay state={columnsSortable.dragState} />
     </div>
+  );
+};
+
+interface FooterLinksSortableListProps {
+  col: FooterColumn;
+  onReorderLinks: (nextLinks: FooterLinkItem[]) => void;
+  onMoveLink: (linkId: string, direction: 'up' | 'down') => void;
+  onEditLink: (item: FooterLinkItem) => void;
+  onDeleteLink: (linkId: string) => void;
+}
+
+const FooterLinksSortableList: React.FC<FooterLinksSortableListProps> = ({
+  col,
+  onReorderLinks,
+  onMoveLink,
+  onEditLink,
+  onDeleteLink,
+}) => {
+  const linksSortable = usePointerSortable<FooterLinkItem>({
+    groupId: `admin-footer-links-${col.id}`,
+    items: col.links,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.label, 'en') || 'Footer Item',
+    onReorder: onReorderLinks,
+  });
+
+  if (col.links.length === 0) {
+    return (
+      <p className="text-xs text-stone-500 dark:text-stone-400 italic py-2">
+        No items in this column yet. Click &ldquo;Add Item&rdquo; above.
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <div className="space-y-2">
+        {col.links.map((item, linkIdx) => (
+          <div
+            key={item.id}
+            {...linksSortable.getItemProps(item.id)}
+            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3.5 py-2.5 ${linksSortable.getItemDragClass(
+              item.id,
+              linkIdx
+            )}`}
+          >
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+              <DragHandle
+                {...linksSortable.getHandleProps(item, linkIdx)}
+                size="xs"
+                label="Drag to reorder footer link"
+                className="mt-0.5 sm:mt-0"
+              />
+              <span className="font-mono-num text-[11px] font-semibold text-stone-400 w-5 text-center shrink-0">
+                {String(linkIdx + 1).padStart(2, '0')}
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono-num font-bold uppercase px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+                    {item.linkType === 'tab'
+                      ? `tab:${item.tab || 'home'}`
+                      : item.linkType}
+                  </span>
+                  <span className="text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
+                    {pickText(item.label, 'en')}
+                  </span>
+                </div>
+                {item.linkType === 'url' && item.url && (
+                  <p className="text-[11px] font-mono-num text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                    {item.url}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
+              <OrderArrowButtons
+                size="xs"
+                index={linkIdx}
+                total={col.links.length}
+                onMoveUp={() => onMoveLink(item.id, 'up')}
+                onMoveDown={() => onMoveLink(item.id, 'down')}
+                upLabel="Move footer item up"
+                downLabel="Move footer item down"
+              />
+              <button
+                type="button"
+                onClick={() => onEditLink(item)}
+                className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                title="Edit item"
+                aria-label="Edit footer item"
+              >
+                <Edit2 className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteLink(item.id)}
+                className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                title="Delete item"
+                aria-label="Delete footer item"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <SortableDragOverlay state={linksSortable.dragState} />
+    </>
   );
 };

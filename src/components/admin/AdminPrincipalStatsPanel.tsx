@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Save, Trash2, Upload, X } from 'lucide-react';
+import { Plus, Save, Trash2, Upload, X } from 'lucide-react';
 import { DEFAULT_SCHOOL_DATA } from '../../data/defaultSchoolData';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import { ClassStrengthItem, PrincipalConfig, SchoolStats } from '../../types/school';
 import { cleanBilingual, hasAnyText } from '../../utils/schoolHelpers';
 import { ProfileAvatar } from '../ProfileAvatar';
 import { DefaultAvatarPicker } from './DefaultAvatarPicker';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 export const AdminPrincipalStatsPanel: React.FC = () => {
   const { data, updatePrincipalAndStats, uploadAdminImage, showToast } = useSchoolData();
@@ -86,6 +88,14 @@ export const AdminPrincipalStatsPanel: React.FC = () => {
     });
   };
 
+  const strengthSortable = usePointerSortable<ClassStrengthItem>({
+    groupId: 'admin-student-strength',
+    items: studentStrength,
+    getId: (cls) => cls.id,
+    getLabel: (cls, idx) => cls.grade.en || cls.grade.ta || `Class #${idx + 1}`,
+    onReorder: (nextList) => setStudentStrength(nextList),
+  });
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasAnyText(principal.name)) {
@@ -139,7 +149,7 @@ export const AdminPrincipalStatsPanel: React.FC = () => {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Save className="w-4 h-4" aria-hidden="true" />
@@ -243,22 +253,38 @@ export const AdminPrincipalStatsPanel: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 text-[11px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400">
-                <th className="py-2.5 px-3 w-12 text-center">#</th>
-                <th className="py-2.5 px-3 min-w-[170px]">Grade / Class (English)</th>
-                <th className="py-2.5 px-3 min-w-[170px]">Grade / Class (தமிழ்)</th>
-                <th className="py-2.5 px-3 w-28">Boys (ஆண்கள்)</th>
-                <th className="py-2.5 px-3 w-28">Girls (பெண்கள்)</th>
-                <th className="py-2.5 px-3 w-24 text-right">Total</th>
-                <th className="py-2.5 px-3 w-28 text-right">Actions</th>
+                <th className="py-2.5 px-3 w-20 text-center">Order</th>
+                <th className="py-2.5 px-3 min-w-[165px]">Grade / Class (English)</th>
+                <th className="py-2.5 px-3 min-w-[165px]">Grade / Class (தமிழ்)</th>
+                <th className="py-2.5 px-3 w-24">Boys (ஆண்கள்)</th>
+                <th className="py-2.5 px-3 w-24">Girls (பெண்கள்)</th>
+                <th className="py-2.5 px-3 w-20 text-right">Total</th>
+                <th className="py-2.5 px-3 w-32 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-200 dark:divide-stone-800 text-sm">
               {studentStrength.map((cls, index) => {
                 const rowTotal = (Number(cls.boys) || 0) + (Number(cls.girls) || 0);
                 return (
-                  <tr key={cls.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-800/30">
-                    <td className="py-2.5 px-3 text-center font-mono-num text-xs text-stone-400">
-                      {String(index + 1).padStart(2, '0')}
+                  <tr
+                    key={cls.id}
+                    {...strengthSortable.getItemProps(cls.id)}
+                    className={`hover:bg-stone-50/50 dark:hover:bg-stone-800/30 ${strengthSortable.getItemDragClass(
+                      cls.id,
+                      index
+                    )}`}
+                  >
+                    <td className="py-2.5 px-3">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <DragHandle
+                          size="xs"
+                          {...strengthSortable.getHandleProps(cls, index)}
+                          label="Drag to reorder class row"
+                        />
+                        <span className="font-mono-num text-xs text-stone-400 w-5 text-center">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                      </div>
                     </td>
                     <td className="py-2.5 px-3">
                       <input
@@ -320,32 +346,23 @@ export const AdminPrincipalStatsPanel: React.FC = () => {
                       {rowTotal.toLocaleString()}
                     </td>
                     <td className="py-2.5 px-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          disabled={index === 0}
-                          onClick={() => handleMoveClass(index, 'up')}
-                          className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                          aria-label="Move class up"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={index === studentStrength.length - 1}
-                          onClick={() => handleMoveClass(index, 'down')}
-                          className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                          aria-label="Move class down"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
+                      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+                        <OrderArrowButtons
+                          size="xs"
+                          index={index}
+                          total={studentStrength.length}
+                          onMoveUp={() => handleMoveClass(index, 'up')}
+                          onMoveDown={() => handleMoveClass(index, 'down')}
+                          upLabel="Move class up"
+                          downLabel="Move class down"
+                        />
                         <button
                           type="button"
                           onClick={() => handleDeleteClass(cls.id)}
-                          className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                          className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                           aria-label="Remove class"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3 h-3" />
                         </button>
                       </div>
                     </td>
@@ -620,6 +637,7 @@ export const AdminPrincipalStatsPanel: React.FC = () => {
           </div>
         </div>
       </div>
+      <SortableDragOverlay state={strengthSortable.dragState} />
     </form>
   );
 };

@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  ArrowDown,
-  ArrowUp,
   Edit2,
   Loader2,
   Plus,
@@ -13,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import {
   AcademicFilterTab,
   AcademicIconKey,
@@ -21,6 +20,7 @@ import {
 } from '../../types/school';
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
 import { ACADEMIC_ICON_PRESETS, AcademicProgramIcon, resolveAcademicIconKey } from '../AcademicProgramIcon';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 interface SubjectRow {
   rowId: string;
@@ -54,6 +54,7 @@ export const AdminAcademicsPanel: React.FC = () => {
     upsertAcademicProgram,
     deleteAcademicProgram,
     reorderAcademicProgram,
+    reorderAcademicPrograms,
     uploadAdminImage,
     showToast,
   } = useSchoolData();
@@ -81,6 +82,47 @@ export const AdminAcademicsPanel: React.FC = () => {
 
   const filters = data.academicsConfig.filters || [];
   const categoryFilters = filters.filter((f) => !f.isAll);
+
+  const filterSortable = usePointerSortable<AcademicFilterTab>({
+    groupId: 'admin-academics-filters',
+    items: filters,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.label, 'en') || 'Filter Tab',
+    onReorder: async (nextFilters) => {
+      try {
+        await updateAcademicsConfig({
+          ...data.academicsConfig,
+          filters: nextFilters,
+        });
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
+
+  const subjectSortable = usePointerSortable<SubjectRow>({
+    groupId: 'admin-academics-subjects',
+    items: subjectRows,
+    getId: (row) => row.rowId,
+    getLabel: (row, idx) => row.en.trim() || row.ta.trim() || `Subject #${idx + 1}`,
+    onReorder: (nextRows) => {
+      setSubjectRows(nextRows);
+    },
+  });
+
+  const programSortable = usePointerSortable<AcademicProgram>({
+    groupId: 'admin-academics-programs',
+    items: data.academics,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.title, 'en') || item.streamCode || 'Pathway Card',
+    onReorder: async (nextPrograms) => {
+      try {
+        await reorderAcademicPrograms(nextPrograms);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
 
   // --- Section Header Handlers ---
   const handleSaveHeader = async (e: React.FormEvent) => {
@@ -361,7 +403,7 @@ export const AdminAcademicsPanel: React.FC = () => {
           <button
             type="submit"
             disabled={isSavingHeader}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-60 shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-60 w-full sm:w-auto shrink-0"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             {isSavingHeader ? (
@@ -536,7 +578,7 @@ export const AdminAcademicsPanel: React.FC = () => {
           <button
             type="button"
             onClick={startCreateFilter}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 w-full sm:w-auto shrink-0"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -654,9 +696,17 @@ export const AdminAcademicsPanel: React.FC = () => {
               return (
                 <div
                   key={filterItem.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 px-4 py-3"
+                  {...filterSortable.getItemProps(filterItem.id)}
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 px-4 py-3 ${filterSortable.getItemDragClass(
+                    filterItem.id,
+                    idx
+                  )}`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <DragHandle
+                      {...filterSortable.getHandleProps(filterItem, idx)}
+                      label="Drag to reorder filter tab"
+                    />
                     <span className="font-mono-num text-xs font-semibold text-stone-400 w-5 text-center shrink-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
@@ -685,26 +735,14 @@ export const AdminAcademicsPanel: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => void handleReorderFilter(filterItem.id, 'up')}
-                      className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                      title="Move filter left / up"
-                      aria-label="Move filter tab up"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === filters.length - 1}
-                      onClick={() => void handleReorderFilter(filterItem.id, 'down')}
-                      className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                      title="Move filter right / down"
-                      aria-label="Move filter tab down"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
+                    <OrderArrowButtons
+                      index={idx}
+                      total={filters.length}
+                      onMoveUp={() => void handleReorderFilter(filterItem.id, 'up')}
+                      onMoveDown={() => void handleReorderFilter(filterItem.id, 'down')}
+                      upLabel="Move filter tab up"
+                      downLabel="Move filter tab down"
+                    />
                     <button
                       type="button"
                       onClick={() => {
@@ -748,7 +786,7 @@ export const AdminAcademicsPanel: React.FC = () => {
           <button
             type="button"
             onClick={startCreateProgram}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white cursor-pointer hover:opacity-90 w-full sm:w-auto shrink-0"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -1065,11 +1103,22 @@ export const AdminAcademicsPanel: React.FC = () => {
                   {subjectRows.map((row, idx) => (
                     <div
                       key={row.rowId}
-                      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 p-2.5"
+                      {...subjectSortable.getItemProps(row.rowId)}
+                      className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 p-2.5 ${subjectSortable.getItemDragClass(
+                        row.rowId,
+                        idx
+                      )}`}
                     >
-                      <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 text-center shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <DragHandle
+                          {...subjectSortable.getHandleProps(row, idx)}
+                          size="xs"
+                          label="Drag to reorder subject"
+                        />
+                        <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 text-center shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
 
                       <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
@@ -1089,26 +1138,15 @@ export const AdminAcademicsPanel: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-1 justify-end shrink-0">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => moveSubjectRow(idx, 'up')}
-                          className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                          title="Move subject up"
-                          aria-label="Move subject up"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === subjectRows.length - 1}
-                          onClick={() => moveSubjectRow(idx, 'down')}
-                          className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                          title="Move subject down"
-                          aria-label="Move subject down"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
+                        <OrderArrowButtons
+                          size="xs"
+                          index={idx}
+                          total={subjectRows.length}
+                          onMoveUp={() => moveSubjectRow(idx, 'up')}
+                          onMoveDown={() => moveSubjectRow(idx, 'down')}
+                          upLabel="Move subject up"
+                          downLabel="Move subject down"
+                        />
                         <button
                           type="button"
                           onClick={() => removeSubjectRow(row.rowId)}
@@ -1167,9 +1205,18 @@ export const AdminAcademicsPanel: React.FC = () => {
               return (
                 <div
                   key={program.id}
-                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  {...programSortable.getItemProps(program.id)}
+                  className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${programSortable.getItemDragClass(
+                    program.id,
+                    idx
+                  )}`}
                 >
-                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                  <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0">
+                    <DragHandle
+                      {...programSortable.getHandleProps(program, idx)}
+                      label="Drag to reorder pathway card"
+                      className="mt-1 sm:mt-0"
+                    />
                     <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 shrink-0 text-center mt-2 sm:mt-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
@@ -1226,26 +1273,14 @@ export const AdminAcademicsPanel: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => void reorderAcademicProgram(program.id, 'up').catch(() => undefined)}
-                      className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                      title="Move card earlier"
-                      aria-label="Move pathway card up"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === data.academics.length - 1}
-                      onClick={() => void reorderAcademicProgram(program.id, 'down').catch(() => undefined)}
-                      className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                      title="Move card later"
-                      aria-label="Move pathway card down"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
+                    <OrderArrowButtons
+                      index={idx}
+                      total={data.academics.length}
+                      onMoveUp={() => void reorderAcademicProgram(program.id, 'up').catch(() => undefined)}
+                      onMoveDown={() => void reorderAcademicProgram(program.id, 'down').catch(() => undefined)}
+                      upLabel="Move pathway card up"
+                      downLabel="Move pathway card down"
+                    />
                     <button
                       type="button"
                       onClick={() => startEditProgram(program)}
@@ -1271,6 +1306,10 @@ export const AdminAcademicsPanel: React.FC = () => {
           </div>
         )}
       </div>
+
+      <SortableDragOverlay state={filterSortable.dragState} />
+      <SortableDragOverlay state={subjectSortable.dragState} />
+      <SortableDragOverlay state={programSortable.dragState} />
     </div>
   );
 };

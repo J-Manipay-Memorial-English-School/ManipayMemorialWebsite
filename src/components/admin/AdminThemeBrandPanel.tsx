@@ -190,13 +190,13 @@ export const AdminThemeBrandPanel: React.FC = () => {
           <div className="divide-y divide-stone-200 dark:divide-stone-800 border-t border-stone-200 dark:border-stone-800">
             {inquiries.map((inq) => (
               <div key={inq.id} className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
                     <span className="font-semibold text-stone-900 dark:text-stone-100">
                       {inq.name}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{inq.email}</span>
+                    <span className="break-all">{inq.email}</span>
                     {inq.phone && (
                       <>
                         <span aria-hidden="true">·</span>

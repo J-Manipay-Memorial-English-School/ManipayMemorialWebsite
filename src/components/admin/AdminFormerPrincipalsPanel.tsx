@@ -1,7 +1,5 @@
 import React, { useRef, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Edit2,
   Plus,
   Trash2,
@@ -9,10 +7,12 @@ import {
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import { FormerPrincipal } from '../../types/school';
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
 import { ProfileAvatar } from '../ProfileAvatar';
 import { DefaultAvatarPicker } from './DefaultAvatarPicker';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 export const AdminFormerPrincipalsPanel: React.FC = () => {
   const {
@@ -20,6 +20,7 @@ export const AdminFormerPrincipalsPanel: React.FC = () => {
     upsertFormerPrincipal,
     deleteFormerPrincipal,
     reorderFormerPrincipal,
+    reorderFormerPrincipals,
     uploadAdminImage,
     showToast,
   } = useSchoolData();
@@ -27,6 +28,20 @@ export const AdminFormerPrincipalsPanel: React.FC = () => {
   const [editingItem, setEditingItem] = useState<FormerPrincipal | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fpSortable = usePointerSortable<FormerPrincipal>({
+    groupId: 'admin-former-principals',
+    items: data.formerPrincipals,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.name, 'en') || 'Former Principal',
+    onReorder: async (nextList) => {
+      try {
+        await reorderFormerPrincipals(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
 
   const startCreate = () => {
     setIsCreating(true);
@@ -100,7 +115,7 @@ export const AdminFormerPrincipalsPanel: React.FC = () => {
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
@@ -332,9 +347,17 @@ export const AdminFormerPrincipalsPanel: React.FC = () => {
             return (
               <div
                 key={principal.id}
-                className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                {...fpSortable.getItemProps(principal.id)}
+                className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${fpSortable.getItemDragClass(
+                  principal.id,
+                  index
+                )}`}
               >
-                <div className="flex items-center gap-4 min-w-0">
+                <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                  <DragHandle
+                    {...fpSortable.getHandleProps(principal, index)}
+                    label="Drag to reorder former principal"
+                  />
                   <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 shrink-0 text-center">
                     {String(index + 1).padStart(2, '0')}
                   </span>
@@ -364,26 +387,14 @@ export const AdminFormerPrincipalsPanel: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                  <button
-                    type="button"
-                    disabled={index === 0}
-                    onClick={() => void reorderFormerPrincipal(principal.id, 'up').catch(() => undefined)}
-                    className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                    title="Move earlier"
-                    aria-label="Move former principal up"
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={index === data.formerPrincipals.length - 1}
-                    onClick={() => void reorderFormerPrincipal(principal.id, 'down').catch(() => undefined)}
-                    className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                    title="Move later"
-                    aria-label="Move former principal down"
-                  >
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
+                  <OrderArrowButtons
+                    index={index}
+                    total={data.formerPrincipals.length}
+                    onMoveUp={() => void reorderFormerPrincipal(principal.id, 'up').catch(() => undefined)}
+                    onMoveDown={() => void reorderFormerPrincipal(principal.id, 'down').catch(() => undefined)}
+                    upLabel="Move former principal up"
+                    downLabel="Move former principal down"
+                  />
                   <button
                     type="button"
                     onClick={() => {
@@ -411,6 +422,8 @@ export const AdminFormerPrincipalsPanel: React.FC = () => {
           })}
         </div>
       )}
+
+      <SortableDragOverlay state={fpSortable.dragState} />
     </div>
   );
 };

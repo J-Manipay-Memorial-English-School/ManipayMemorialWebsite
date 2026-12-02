@@ -51,11 +51,9 @@ export const ExamResultsSection: React.FC<ExamResultsSectionProps> = ({
   }, [highlightedItemId, data.examResults, onClearHighlight]);
 
   const filteredResults = useMemo(() => {
-    const list =
-      filter === 'All'
-        ? data.examResults
-        : data.examResults.filter((item) => item.category === filter);
-    return [...list].sort((a, b) => Number(b.year) - Number(a.year));
+    return filter === 'All'
+      ? data.examResults
+      : data.examResults.filter((item) => item.category === filter);
   }, [data.examResults, filter]);
 
   const categories: { id: FilterCategory; label: string }[] = [

@@ -9,15 +9,23 @@ import {
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { arrayMove, usePointerSortable } from '../../hooks/usePointerSortable';
 import { ExamCategory, ExamResultItem, ExamTopPerformer } from '../../types/school';
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
 import { ProfileAvatar } from '../ProfileAvatar';
 import { SafeImage } from '../SafeImage';
 import { DefaultAvatarPicker } from './DefaultAvatarPicker';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 export const AdminExamResultsPanel: React.FC = () => {
-  const { data, upsertExamResult, deleteExamResult, uploadAdminImage, showToast } =
-    useSchoolData();
+  const {
+    data,
+    upsertExamResult,
+    deleteExamResult,
+    reorderExamResults,
+    uploadAdminImage,
+    showToast,
+  } = useSchoolData();
   const [editingResult, setEditingResult] = useState<ExamResultItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [activePerformerId, setActivePerformerId] = useState<string | null>(null);
@@ -115,6 +123,72 @@ export const AdminExamResultsPanel: React.FC = () => {
     });
   };
 
+  const moveResult = async (index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= data.examResults.length) return;
+    try {
+      await reorderExamResults(arrayMove(data.examResults, index, targetIdx));
+    } catch {
+      // Toast handled in SchoolDataContext
+    }
+  };
+
+  const movePerformer = (index: number, direction: 'up' | 'down') => {
+    if (!editingResult) return;
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= editingResult.topPerformers.length) return;
+    setEditingResult({
+      ...editingResult,
+      topPerformers: arrayMove(editingResult.topPerformers, index, targetIdx),
+    });
+  };
+
+  const moveCelebrationPhoto = (index: number, direction: 'up' | 'down') => {
+    if (!editingResult) return;
+    const list = editingResult.photos || [];
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    setEditingResult({
+      ...editingResult,
+      photos: arrayMove(list, index, targetIdx),
+    });
+  };
+
+  const resultsSortable = usePointerSortable<ExamResultItem>({
+    groupId: 'admin-exam-results',
+    items: data.examResults,
+    getId: (item) => item.id,
+    getLabel: (item) =>
+      `${item.category === 'Scholarship' ? 'Grade 5 Scholarship' : `G.C.E. ${item.category}`} — ${item.year}`,
+    onReorder: async (nextList) => {
+      try {
+        await reorderExamResults(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
+
+  const performersSortable = usePointerSortable<ExamTopPerformer>({
+    groupId: 'admin-exam-performers',
+    items: editingResult?.topPerformers || [],
+    getId: (item) => item.id,
+    getLabel: (item, idx) => pickText(item.name, 'en') || `Student #${idx + 1}`,
+    onReorder: (nextList) => {
+      setEditingResult((prev) => (prev ? { ...prev, topPerformers: nextList } : prev));
+    },
+  });
+
+  const photosSortable = usePointerSortable<string>({
+    groupId: 'admin-exam-photos',
+    items: editingResult?.photos || [],
+    getId: (url, idx) => `${idx}::${url}`,
+    getLabel: (_, idx) => `Celebration Photo #${idx + 1}`,
+    onReorder: (nextList) => {
+      setEditingResult((prev) => (prev ? { ...prev, photos: nextList } : prev));
+    },
+  });
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingResult) return;
@@ -159,10 +233,6 @@ export const AdminExamResultsPanel: React.FC = () => {
     }
   };
 
-  const sortedResults = [...data.examResults].sort(
-    (a, b) => Number(b.year) - Number(a.year)
-  );
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
@@ -171,14 +241,14 @@ export const AdminExamResultsPanel: React.FC = () => {
             Exam Results Manager
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400">
-            Publish year-wise Grade 5 Scholarship, G.C.E. O/L, and G.C.E. A/L pass percentages, top performers, and celebration photos. Single-language entries work cleanly.
+            Publish and reorder year-wise Grade 5 Scholarship, G.C.E. O/L, and G.C.E. A/L pass percentages, top performers, and celebration photos. Single-language entries work cleanly.
           </p>
         </div>
 
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
@@ -338,103 +408,133 @@ export const AdminExamResultsPanel: React.FC = () => {
                 {editingResult.topPerformers.map((tp, idx) => (
                   <div
                     key={tp.id}
-                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 p-4 flex flex-col lg:flex-row lg:items-start gap-4"
+                    {...performersSortable.getItemProps(tp.id)}
+                    className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 p-4 flex flex-col gap-4 ${performersSortable.getItemDragClass(
+                      tp.id,
+                      idx
+                    )}`}
                   >
-                    <div className="flex flex-col gap-3 shrink-0 lg:w-64">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 flex items-center justify-center shrink-0 text-xs">
-                          <ProfileAvatar
-                            photoUrl={tp.photoUrl}
-                            defaultAvatar={tp.defaultAvatar}
-                            name={pickText(tp.name, 'en') || `Student ${idx + 1}`}
-                            iconSizeClass="w-6 h-6"
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActivePerformerId(tp.id);
-                              performerPhotoInputRef.current?.click();
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                          >
-                            <Upload className="w-3 h-3" aria-hidden="true" />
-                            <span>{tp.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
-                          </button>
-                          {tp.photoUrl && (
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-stone-800">
+                      <div className="flex items-center gap-2">
+                        <DragHandle
+                          {...performersSortable.getHandleProps(tp, idx)}
+                          size="xs"
+                          label="Drag to reorder student"
+                        />
+                        <span className="font-mono-num text-xs font-semibold text-stone-400">
+                          #{String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <OrderArrowButtons
+                          size="xs"
+                          index={idx}
+                          total={editingResult.topPerformers.length}
+                          onMoveUp={() => movePerformer(idx, 'up')}
+                          onMoveDown={() => movePerformer(idx, 'down')}
+                          upLabel="Move student up"
+                          downLabel="Move student down"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removePerformer(tp.id)}
+                          className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                          aria-label="Remove student"
+                          title="Remove student"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col lg:flex-row lg:items-start gap-4">
+                      <div className="flex flex-col gap-3 shrink-0 lg:w-64">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 flex items-center justify-center shrink-0 text-xs">
+                            <ProfileAvatar
+                              photoUrl={tp.photoUrl}
+                              defaultAvatar={tp.defaultAvatar}
+                              name={pickText(tp.name, 'en') || `Student ${idx + 1}`}
+                              iconSizeClass="w-6 h-6"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
                             <button
                               type="button"
-                              onClick={() => updatePerformer(tp.id, { photoUrl: '' })}
-                              className="text-[11px] text-red-600 dark:text-red-400 hover:underline text-left cursor-pointer"
+                              onClick={() => {
+                                setActivePerformerId(tp.id);
+                                performerPhotoInputRef.current?.click();
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
                             >
-                              Remove photo
+                              <Upload className="w-3 h-3" aria-hidden="true" />
+                              <span>{tp.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
                             </button>
-                          )}
+                            {tp.photoUrl && (
+                              <button
+                                type="button"
+                                onClick={() => updatePerformer(tp.id, { photoUrl: '' })}
+                                className="text-[11px] text-red-600 dark:text-red-400 hover:underline text-left cursor-pointer"
+                              >
+                                Remove photo
+                              </button>
+                            )}
+                          </div>
                         </div>
+
+                        <DefaultAvatarPicker
+                          compact
+                          value={tp.defaultAvatar}
+                          namePreview={pickText(tp.name, 'en') || 'Student'}
+                          onChange={(choice) =>
+                            updatePerformer(tp.id, { defaultAvatar: choice })
+                          }
+                        />
                       </div>
 
-                      <DefaultAvatarPicker
-                        compact
-                        value={tp.defaultAvatar}
-                        namePreview={pickText(tp.name, 'en') || 'Student'}
-                        onChange={(choice) =>
-                          updatePerformer(tp.id, { defaultAvatar: choice })
-                        }
-                      />
+                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={tp.name.en}
+                          onChange={(e) =>
+                            updatePerformer(tp.id, { name: { ...tp.name, en: e.target.value } })
+                          }
+                          placeholder="Student Name (English — optional if Tamil)"
+                          className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
+                        />
+                        <input
+                          type="text"
+                          value={tp.name.ta}
+                          onChange={(e) =>
+                            updatePerformer(tp.id, { name: { ...tp.name, ta: e.target.value } })
+                          }
+                          placeholder="மாணவர் பெயர் (தமிழ் — விருப்பம்)"
+                          className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
+                        />
+                        <input
+                          type="text"
+                          value={tp.achievement.en}
+                          onChange={(e) =>
+                            updatePerformer(tp.id, {
+                              achievement: { ...tp.achievement, en: e.target.value },
+                            })
+                          }
+                          placeholder="Distinction / Marks / Z-Score (English)"
+                          className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
+                        />
+                        <input
+                          type="text"
+                          value={tp.achievement.ta}
+                          onChange={(e) =>
+                            updatePerformer(tp.id, {
+                              achievement: { ...tp.achievement, ta: e.target.value },
+                            })
+                          }
+                          placeholder="சித்தி / புள்ளிகள் (தமிழ் — விருப்பம்)"
+                          className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
+                        />
+                      </div>
                     </div>
-
-                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        value={tp.name.en}
-                        onChange={(e) =>
-                          updatePerformer(tp.id, { name: { ...tp.name, en: e.target.value } })
-                        }
-                        placeholder="Student Name (English — optional if Tamil)"
-                        className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
-                      />
-                      <input
-                        type="text"
-                        value={tp.name.ta}
-                        onChange={(e) =>
-                          updatePerformer(tp.id, { name: { ...tp.name, ta: e.target.value } })
-                        }
-                        placeholder="மாணவர் பெயர் (தமிழ் — விருப்பம்)"
-                        className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
-                      />
-                      <input
-                        type="text"
-                        value={tp.achievement.en}
-                        onChange={(e) =>
-                          updatePerformer(tp.id, {
-                            achievement: { ...tp.achievement, en: e.target.value },
-                          })
-                        }
-                        placeholder="Distinction / Marks / Z-Score (English)"
-                        className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
-                      />
-                      <input
-                        type="text"
-                        value={tp.achievement.ta}
-                        onChange={(e) =>
-                          updatePerformer(tp.id, {
-                            achievement: { ...tp.achievement, ta: e.target.value },
-                          })
-                        }
-                        placeholder="சித்தி / புள்ளிகள் (தமிழ் — விருப்பம்)"
-                        className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900"
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removePerformer(tp.id)}
-                      className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 shrink-0 self-end lg:self-center cursor-pointer"
-                      aria-label="Remove student"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 ))}
               </div>
@@ -471,27 +571,55 @@ export const AdminExamResultsPanel: React.FC = () => {
             </div>
 
             {(editingResult.photos || []).length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                {(editingResult.photos || []).map((photoUrl, pIdx) => (
-                  <div
-                    key={pIdx}
-                    className="relative group aspect-[4/3] rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800"
-                  >
-                    <SafeImage
-                      src={photoUrl}
-                      alt={`Celebration ${pIdx + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeCelebrationPhoto(pIdx)}
-                      className="absolute top-1.5 right-1.5 p-1 rounded-full bg-stone-950/75 text-white hover:bg-red-600 transition-colors cursor-pointer"
-                      aria-label="Remove celebration photo"
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {(editingResult.photos || []).map((photoUrl, pIdx) => {
+                  const photoKey = `${pIdx}::${photoUrl}`;
+                  const totalPhotos = (editingResult.photos || []).length;
+                  return (
+                    <div
+                      key={photoKey}
+                      {...photosSortable.getItemProps(photoKey)}
+                      className={`rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 flex flex-col ${photosSortable.getItemDragClass(
+                        photoKey,
+                        pIdx
+                      )}`}
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="relative aspect-[4/3]">
+                        <SafeImage
+                          src={photoUrl}
+                          alt={`Celebration ${pIdx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeCelebrationPhoto(pIdx)}
+                          className="absolute top-1.5 right-1.5 p-1 rounded-full bg-stone-950/75 text-white hover:bg-red-600 transition-colors cursor-pointer"
+                          aria-label="Remove celebration photo"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800">
+                        <DragHandle
+                          {...photosSortable.getHandleProps(photoUrl, pIdx)}
+                          size="xs"
+                          label="Drag to reorder photo"
+                        />
+                        <div className="flex items-center gap-1">
+                          <OrderArrowButtons
+                            size="xs"
+                            index={pIdx}
+                            total={totalPhotos}
+                            onMoveUp={() => moveCelebrationPhoto(pIdx, 'up')}
+                            onMoveDown={() => moveCelebrationPhoto(pIdx, 'down')}
+                            upLabel="Move photo earlier"
+                            downLabel="Move photo later"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -519,18 +647,30 @@ export const AdminExamResultsPanel: React.FC = () => {
       )}
 
       {/* Saved Exam Results List */}
-      {sortedResults.length === 0 ? (
+      {data.examResults.length === 0 ? (
         <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
           No exam result records yet. Click &quot;Add Exam Result&quot; to publish one.
         </div>
       ) : (
         <div className="space-y-3">
-          {sortedResults.map((res) => (
+          {data.examResults.map((res, index) => (
             <div
               key={res.id}
-              className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              {...resultsSortable.getItemProps(res.id)}
+              className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${resultsSortable.getItemDragClass(
+                res.id,
+                index
+              )}`}
             >
-              <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <DragHandle
+                  {...resultsSortable.getHandleProps(res, index)}
+                  label="Drag to reorder exam result"
+                  className="mt-1 sm:mt-0"
+                />
+                <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 shrink-0 text-center mt-2 sm:mt-0">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
                 <div
                   className="p-2.5 rounded-xl shrink-0 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
                   style={{ backgroundColor: 'var(--brand-primary-soft)' }}
@@ -561,6 +701,14 @@ export const AdminExamResultsPanel: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                <OrderArrowButtons
+                  index={index}
+                  total={data.examResults.length}
+                  onMoveUp={() => void moveResult(index, 'up')}
+                  onMoveDown={() => void moveResult(index, 'down')}
+                  upLabel="Move exam result up"
+                  downLabel="Move exam result down"
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -587,6 +735,10 @@ export const AdminExamResultsPanel: React.FC = () => {
           ))}
         </div>
       )}
+
+      <SortableDragOverlay state={resultsSortable.dragState} />
+      <SortableDragOverlay state={performersSortable.dragState} />
+      <SortableDragOverlay state={photosSortable.dragState} />
     </div>
   );
 };

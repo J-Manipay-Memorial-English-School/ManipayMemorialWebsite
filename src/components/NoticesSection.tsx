@@ -54,7 +54,7 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
     return [...data.notices]
       .sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-        return b.date.localeCompare(a.date);
+        return 0;
       })
       .filter((notice) => {
         if (category !== 'All' && notice.category !== category) return false;

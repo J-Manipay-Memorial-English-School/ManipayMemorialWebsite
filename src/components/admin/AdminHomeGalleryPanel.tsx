@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Edit2, ImagePlus, Trash2, Upload, X } from 'lucide-react';
+import { Edit2, ImagePlus, Trash2, Upload, X } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import { SchoolGlimpse } from '../../types/school';
 import { cleanBilingual, pickText } from '../../utils/schoolHelpers';
 import { SafeImage } from '../SafeImage';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 export const AdminHomeGalleryPanel: React.FC = () => {
   const {
@@ -11,12 +13,27 @@ export const AdminHomeGalleryPanel: React.FC = () => {
     upsertSchoolGlimpse,
     deleteSchoolGlimpse,
     reorderSchoolGlimpse,
+    reorderSchoolGlimpses,
     uploadAdminImage,
     showToast,
   } = useSchoolData();
   const [editingPhoto, setEditingPhoto] = useState<SchoolGlimpse | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const glimpseSortable = usePointerSortable<SchoolGlimpse>({
+    groupId: 'admin-school-glimpses',
+    items: data.schoolGlimpses,
+    getId: (item) => item.id,
+    getLabel: (item, idx) => pickText(item.caption, 'en') || `School Photo #${idx + 1}`,
+    onReorder: async (nextList) => {
+      try {
+        await reorderSchoolGlimpses(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
 
   const startCreate = () => {
     setIsCreating(true);
@@ -81,7 +98,7 @@ export const AdminHomeGalleryPanel: React.FC = () => {
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <ImagePlus className="w-4 h-4" aria-hidden="true" />
@@ -225,13 +242,21 @@ export const AdminHomeGalleryPanel: React.FC = () => {
           {data.schoolGlimpses.map((photo, index) => (
             <div
               key={photo.id}
-              className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              {...glimpseSortable.getItemProps(photo.id)}
+              className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${glimpseSortable.getItemDragClass(
+                photo.id,
+                index
+              )}`}
             >
-              <div className="flex items-center gap-4 min-w-0">
+              <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                <DragHandle
+                  {...glimpseSortable.getHandleProps(photo, index)}
+                  label="Drag to reorder school photo"
+                />
                 <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 shrink-0 text-center">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <div className="w-28 aspect-[16/10] rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shrink-0">
+                <div className="w-24 sm:w-28 aspect-[16/10] rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shrink-0">
                   <SafeImage
                     src={photo.url}
                     alt={pickText(photo.caption, 'en') || `School photo ${index + 1}`}
@@ -259,26 +284,14 @@ export const AdminHomeGalleryPanel: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                <button
-                  type="button"
-                  disabled={index === 0}
-                  onClick={() => void reorderSchoolGlimpse(photo.id, 'up').catch(() => undefined)}
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                  title="Move earlier"
-                  aria-label="Move slide up"
-                >
-                  <ArrowUp className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={index === data.schoolGlimpses.length - 1}
-                  onClick={() => void reorderSchoolGlimpse(photo.id, 'down').catch(() => undefined)}
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                  title="Move later"
-                  aria-label="Move slide down"
-                >
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </button>
+                <OrderArrowButtons
+                  index={index}
+                  total={data.schoolGlimpses.length}
+                  onMoveUp={() => void reorderSchoolGlimpse(photo.id, 'up').catch(() => undefined)}
+                  onMoveDown={() => void reorderSchoolGlimpse(photo.id, 'down').catch(() => undefined)}
+                  upLabel="Move slide up"
+                  downLabel="Move slide down"
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -305,6 +318,8 @@ export const AdminHomeGalleryPanel: React.FC = () => {
           ))}
         </div>
       )}
+
+      <SortableDragOverlay state={glimpseSortable.dragState} />
     </div>
   );
 };

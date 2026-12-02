@@ -1,7 +1,5 @@
 import React, { useRef, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Briefcase,
   Edit2,
   GraduationCap,
@@ -11,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import {
   NonAcademicStaffMember,
   StaffMember,
@@ -19,6 +18,7 @@ import {
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
 import { ProfileAvatar } from '../ProfileAvatar';
 import { DefaultAvatarPicker } from './DefaultAvatarPicker';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 const SECTION_OPTIONS: StaffSectionCategory[] = ['Primary', 'Secondary'];
 type StaffAdminTab = 'academic' | 'nonAcademic';
@@ -29,9 +29,11 @@ export const AdminStaffPanel: React.FC = () => {
     upsertStaffMember,
     deleteStaffMember,
     reorderStaffMember,
+    reorderStaffMembers,
     upsertNonAcademicStaffMember,
     deleteNonAcademicStaffMember,
     reorderNonAcademicStaffMember,
+    reorderNonAcademicStaffMembers,
     uploadAdminImage,
     showToast,
   } = useSchoolData();
@@ -50,6 +52,34 @@ export const AdminStaffPanel: React.FC = () => {
   const nonAcademicFileInputRef = useRef<HTMLInputElement>(null);
 
   const nonAcademicStaff = data.nonAcademicStaffMembers || [];
+
+  const teacherSortable = usePointerSortable<StaffMember>({
+    groupId: 'admin-staff-teachers',
+    items: data.staffMembers,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.name, 'en') || 'Teacher',
+    onReorder: async (nextList) => {
+      try {
+        await reorderStaffMembers(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
+
+  const nonAcademicSortable = usePointerSortable<NonAcademicStaffMember>({
+    groupId: 'admin-staff-non-academic',
+    items: nonAcademicStaff,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.name, 'en') || 'Non-Academic Staff',
+    onReorder: async (nextList) => {
+      try {
+        await reorderNonAcademicStaffMembers(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
 
   const startCreateTeacher = () => {
     setActiveSubTab('academic');
@@ -181,7 +211,7 @@ export const AdminStaffPanel: React.FC = () => {
         <button
           type="button"
           onClick={activeSubTab === 'academic' ? startCreateTeacher : startCreateNonAcademic}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <UserPlus className="w-4 h-4" aria-hidden="true" />
@@ -192,30 +222,30 @@ export const AdminStaffPanel: React.FC = () => {
       </div>
 
       {/* Sub-Tabs Switcher: Teachers vs Non-Academic Staff */}
-      <div className="flex flex-wrap gap-2 p-1.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-fit">
+      <div className="flex flex-wrap gap-2 p-1.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setActiveSubTab('academic')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
             activeSubTab === 'academic'
               ? 'bg-white dark:bg-stone-800 text-stone-950 dark:text-white shadow-sm'
               : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
           }`}
         >
-          <GraduationCap className="w-4 h-4" aria-hidden="true" />
+          <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Teachers / ஆசிரியர்கள் ({data.staffMembers.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSubTab('nonAcademic')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
             activeSubTab === 'nonAcademic'
               ? 'bg-white dark:bg-stone-800 text-stone-950 dark:text-white shadow-sm'
               : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
           }`}
         >
-          <Briefcase className="w-4 h-4" aria-hidden="true" />
+          <Briefcase className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Non-Academic Staff / கல்விசாரா ஊழியர்கள் ({nonAcademicStaff.length})</span>
         </button>
       </div>
@@ -472,9 +502,17 @@ export const AdminStaffPanel: React.FC = () => {
                 return (
                   <div
                     key={member.id}
-                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    {...teacherSortable.getItemProps(member.id)}
+                    className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${teacherSortable.getItemDragClass(
+                      member.id,
+                      index
+                    )}`}
                   >
-                    <div className="flex items-center gap-4 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                      <DragHandle
+                        {...teacherSortable.getHandleProps(member, index)}
+                        label="Drag to reorder teacher"
+                      />
                       <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 shrink-0 text-center">
                         {String(index + 1).padStart(2, '0')}
                       </span>
@@ -501,26 +539,14 @@ export const AdminStaffPanel: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        disabled={index === 0}
-                        onClick={() => void reorderStaffMember(member.id, 'up').catch(() => undefined)}
-                        className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                        title="Move up"
-                        aria-label="Move teacher up"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={index === data.staffMembers.length - 1}
-                        onClick={() => void reorderStaffMember(member.id, 'down').catch(() => undefined)}
-                        className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                        title="Move down"
-                        aria-label="Move teacher down"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
+                      <OrderArrowButtons
+                        index={index}
+                        total={data.staffMembers.length}
+                        onMoveUp={() => void reorderStaffMember(member.id, 'up').catch(() => undefined)}
+                        onMoveDown={() => void reorderStaffMember(member.id, 'down').catch(() => undefined)}
+                        upLabel="Move teacher up"
+                        downLabel="Move teacher down"
+                      />
                       <button
                         type="button"
                         onClick={() => {
@@ -789,9 +815,17 @@ export const AdminStaffPanel: React.FC = () => {
                 return (
                   <div
                     key={member.id}
-                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    {...nonAcademicSortable.getItemProps(member.id)}
+                    className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${nonAcademicSortable.getItemDragClass(
+                      member.id,
+                      index
+                    )}`}
                   >
-                    <div className="flex items-center gap-4 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                      <DragHandle
+                        {...nonAcademicSortable.getHandleProps(member, index)}
+                        label="Drag to reorder staff member"
+                      />
                       <span className="font-mono-num text-xs font-semibold text-stone-400 w-6 shrink-0 text-center">
                         {String(index + 1).padStart(2, '0')}
                       </span>
@@ -818,32 +852,20 @@ export const AdminStaffPanel: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        disabled={index === 0}
-                        onClick={() =>
+                      <OrderArrowButtons
+                        index={index}
+                        total={nonAcademicStaff.length}
+                        onMoveUp={() =>
                           void reorderNonAcademicStaffMember(member.id, 'up').catch(() => undefined)
                         }
-                        className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                        title="Move up"
-                        aria-label="Move non-academic staff up"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={index === nonAcademicStaff.length - 1}
-                        onClick={() =>
+                        onMoveDown={() =>
                           void reorderNonAcademicStaffMember(member.id, 'down').catch(
                             () => undefined
                           )
                         }
-                        className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                        title="Move down"
-                        aria-label="Move non-academic staff down"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
+                        upLabel="Move non-academic staff up"
+                        downLabel="Move non-academic staff down"
+                      />
                       <button
                         type="button"
                         onClick={() => {
@@ -880,6 +902,9 @@ export const AdminStaffPanel: React.FC = () => {
           )}
         </>
       )}
+
+      <SortableDragOverlay state={teacherSortable.dragState} />
+      <SortableDragOverlay state={nonAcademicSortable.dragState} />
     </div>
   );
 };

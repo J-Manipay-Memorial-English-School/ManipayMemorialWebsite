@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Loader2,
   Music,
   Plus,
@@ -11,6 +9,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { usePointerSortable } from '../../hooks/usePointerSortable';
 import { BilingualText, HeritageConfig, HeroConfig } from '../../types/school';
 import {
   cleanBilingual,
@@ -20,6 +19,7 @@ import {
 } from '../../utils/schoolHelpers';
 import { SafeImage } from '../SafeImage';
 import { SchoolCrest } from '../SchoolCrest';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 interface TickerRow {
   rowId: string;
@@ -128,6 +128,14 @@ export const AdminGeneralPanel: React.FC = () => {
   const removeTickerRow = (rowId: string) => {
     setTickerRows((prev) => prev.filter((row) => row.rowId !== rowId));
   };
+
+  const tickerSortable = usePointerSortable<TickerRow>({
+    groupId: 'admin-ticker-rows',
+    items: tickerRows,
+    getId: (row) => row.rowId,
+    getLabel: (row, idx) => row.en.trim() || row.ta.trim() || `Bulletin #${idx + 1}`,
+    onReorder: (nextRows) => setTickerRows(nextRows),
+  });
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -287,7 +295,7 @@ export const AdminGeneralPanel: React.FC = () => {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           {saving ? (
@@ -331,7 +339,7 @@ export const AdminGeneralPanel: React.FC = () => {
               type="text"
               value={schoolName.ta}
               onChange={(e) => setSchoolName({ ...schoolName, ta: e.target.value })}
-              placeholder="உ-ம்: யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை"
+              placeholder="உ-ம்: யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை"
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
             />
           </div>
@@ -358,7 +366,7 @@ export const AdminGeneralPanel: React.FC = () => {
               type="text"
               value={shortName.ta}
               onChange={(e) => setShortName({ ...shortName, ta: e.target.value })}
-              placeholder="உ-ம்: யா/மானிப்பாய் மெமோறியல்"
+              placeholder="உ-ம்: யா/மானிப்பாய் மெமோரியல்"
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
             />
           </div>
@@ -385,7 +393,7 @@ export const AdminGeneralPanel: React.FC = () => {
               rows={2}
               value={primaryAddress.ta}
               onChange={(e) => setPrimaryAddress({ ...primaryAddress, ta: e.target.value })}
-              placeholder="மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை"
+              placeholder="மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை"
               className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
             />
           </div>
@@ -546,41 +554,41 @@ export const AdminGeneralPanel: React.FC = () => {
             {tickerRows.map((row, index) => (
               <div
                 key={row.rowId}
-                className="rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-3.5 space-y-2.5"
+                {...tickerSortable.getItemProps(row.rowId)}
+                className={`rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-3.5 space-y-2.5 ${tickerSortable.getItemDragClass(
+                  row.rowId,
+                  index
+                )}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-num text-xs font-semibold text-stone-500 dark:text-stone-400">
-                    Bulletin #{String(index + 1).padStart(2, '0')}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <DragHandle
+                      size="xs"
+                      {...tickerSortable.getHandleProps(row, index)}
+                      label="Drag to reorder bulletin"
+                    />
+                    <span className="font-mono-num text-xs font-semibold text-stone-500 dark:text-stone-400">
+                      Bulletin #{String(index + 1).padStart(2, '0')}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => moveTickerRow(index, 'up')}
-                      className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                      title="Move up"
-                      aria-label="Move ticker item up"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === tickerRows.length - 1}
-                      onClick={() => moveTickerRow(index, 'down')}
-                      className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-                      title="Move down"
-                      aria-label="Move ticker item down"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
+                    <OrderArrowButtons
+                      size="xs"
+                      index={index}
+                      total={tickerRows.length}
+                      onMoveUp={() => moveTickerRow(index, 'up')}
+                      onMoveDown={() => moveTickerRow(index, 'down')}
+                      upLabel="Move bulletin up"
+                      downLabel="Move bulletin down"
+                    />
                     <button
                       type="button"
                       onClick={() => removeTickerRow(row.rowId)}
-                      className="p-1.5 rounded border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                       title="Remove bulletin"
                       aria-label="Remove ticker item"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
                 </div>
@@ -639,7 +647,7 @@ export const AdminGeneralPanel: React.FC = () => {
                   onChange={(e) =>
                     setHero({ ...hero, eyebrow: { ...hero.eyebrow, ta: e.target.value } })
                   }
-                  placeholder="உ-ம்: மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் · ஸ்தாபிக்கப்பட்டது 1924"
+                  placeholder="உ-ம்: மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் · ஸ்தாபிக்கப்பட்டது 1924"
                   className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
                 />
               </div>
@@ -1239,7 +1247,7 @@ export const AdminGeneralPanel: React.FC = () => {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-60"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           {saving ? (
@@ -1250,6 +1258,7 @@ export const AdminGeneralPanel: React.FC = () => {
           <span>{saving ? 'Saving...' : 'Save All Identity, Banner & Heritage Changes'}</span>
         </button>
       </div>
+      <SortableDragOverlay state={tickerSortable.dragState} />
     </form>
   );
 };

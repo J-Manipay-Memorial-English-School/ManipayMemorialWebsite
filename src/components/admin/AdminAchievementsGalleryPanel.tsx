@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Check, Edit2, ImagePlus, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { arrayMove, usePointerSortable } from '../../hooks/usePointerSortable';
 import {
   AchievementCategory,
   AchievementItem,
@@ -9,6 +10,7 @@ import {
 } from '../../types/school';
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
 import { SafeImage } from '../SafeImage';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 const MAX_ALBUM_PHOTOS = 10;
 
@@ -17,8 +19,10 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
     data,
     upsertAchievement,
     deleteAchievement,
+    reorderAchievements,
     upsertGalleryPhoto,
     deleteGalleryPhoto,
+    reorderGalleryPhotos,
     uploadAdminImage,
     showToast,
   } = useSchoolData();
@@ -221,6 +225,74 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
       : []
     : [];
 
+  const moveAchievement = async (index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= data.achievements.length) return;
+    try {
+      await reorderAchievements(arrayMove(data.achievements, index, targetIdx));
+    } catch {
+      // Toast handled in SchoolDataContext
+    }
+  };
+
+  const moveGalleryAlbum = async (index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= data.gallery.length) return;
+    try {
+      await reorderGalleryPhotos(arrayMove(data.gallery, index, targetIdx));
+    } catch {
+      // Toast handled in SchoolDataContext
+    }
+  };
+
+  const moveAlbumPhoto = (index: number, direction: 'up' | 'down') => {
+    if (!editingAlbum) return;
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= albumPhotosList.length) return;
+    setEditingAlbum({
+      ...editingAlbum,
+      photos: arrayMove(albumPhotosList, index, targetIdx),
+    });
+  };
+
+  const achSortable = usePointerSortable<AchievementItem>({
+    groupId: 'admin-achievements',
+    items: data.achievements,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.title, 'en') || 'Achievement',
+    onReorder: async (nextList) => {
+      try {
+        await reorderAchievements(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
+
+  const albumSortable = usePointerSortable<GalleryPhoto>({
+    groupId: 'admin-gallery-albums',
+    items: data.gallery,
+    getId: (item) => item.id,
+    getLabel: (item) => pickText(item.caption, 'en') || 'Event Album',
+    onReorder: async (nextList) => {
+      try {
+        await reorderGalleryPhotos(nextList);
+      } catch {
+        // Toast handled in SchoolDataContext
+      }
+    },
+  });
+
+  const albumPhotosSortable = usePointerSortable<string>({
+    groupId: 'admin-gallery-album-photos',
+    items: albumPhotosList,
+    getId: (url, idx) => `${idx}::${url}`,
+    getLabel: (_, idx) => `Album Photo #${idx + 1}`,
+    onReorder: (nextList) => {
+      setEditingAlbum((prev) => (prev ? { ...prev, photos: nextList } : prev));
+    },
+  });
+
   return (
     <div className="space-y-10">
       {/* Achievements Management */}
@@ -237,7 +309,7 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
           <button
             type="button"
             onClick={startCreateAchievement}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -509,54 +581,89 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
           </form>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.achievements.map((ach) => (
-            <div
-              key={ach.id}
-              className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex items-start justify-between gap-4"
-            >
-              <div className="flex items-start gap-3 min-w-0">
-                {ach.photoUrl && (
-                  <div className="w-16 h-12 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 shrink-0 bg-stone-100 dark:bg-stone-800">
-                    <SafeImage src={ach.photoUrl} alt={pickText(ach.title, 'en')} />
+        {data.achievements.length === 0 ? (
+          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
+            No achievements added yet. Click &quot;Add Achievement&quot; to publish one.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {data.achievements.map((ach, idx) => (
+              <div
+                key={ach.id}
+                {...achSortable.getItemProps(ach.id)}
+                className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-col justify-between gap-3 ${achSortable.getItemDragClass(
+                  ach.id,
+                  idx
+                )}`}
+              >
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-100 dark:border-stone-800">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <DragHandle
+                      {...achSortable.getHandleProps(ach, idx)}
+                      size="xs"
+                      label="Drag to reorder achievement"
+                    />
+                    <span className="font-mono-num text-xs font-semibold text-stone-400 shrink-0">
+                      #{String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                      {ach.category} · <span className="font-mono-num">{ach.year}</span>
+                    </span>
                   </div>
-                )}
-                <div className="min-w-0">
-                  <div className="text-xs text-stone-500 dark:text-stone-400 mb-1">
-                    {ach.category} · <span className="font-mono-num">{ach.year}</span>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <OrderArrowButtons
+                      size="xs"
+                      index={idx}
+                      total={data.achievements.length}
+                      onMoveUp={() => void moveAchievement(idx, 'up')}
+                      onMoveDown={() => void moveAchievement(idx, 'down')}
+                      upLabel="Move achievement earlier"
+                      downLabel="Move achievement later"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCreatingAch(false);
+                        setEditingAch({ ...ach, photoUrl: ach.photoUrl || '' });
+                      }}
+                      className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                      title="Edit achievement"
+                      aria-label="Edit achievement"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void deleteAchievement(ach.id).catch(() => undefined)}
+                      className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      title="Delete achievement"
+                      aria-label="Delete achievement"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
                   </div>
-                  <h4 className="font-semibold text-sm text-stone-900 dark:text-stone-100">
-                    {pickText(ach.title, 'en')}
-                  </h4>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                    {pickText(ach.recipient, 'en')}
-                  </p>
+                </div>
+
+                <div className="flex items-start gap-3 min-w-0">
+                  {ach.photoUrl && (
+                    <div className="w-16 h-12 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 shrink-0 bg-stone-100 dark:bg-stone-800">
+                      <SafeImage src={ach.photoUrl} alt={pickText(ach.title, 'en')} />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm text-stone-900 dark:text-stone-100 line-clamp-2">
+                      {pickText(ach.title, 'en')}
+                    </h4>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-1">
+                      {pickText(ach.recipient, 'en')}
+                    </p>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCreatingAch(false);
-                    setEditingAch({ ...ach, photoUrl: ach.photoUrl || '' });
-                  }}
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                  title="Edit achievement"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void deleteAchievement(ach.id).catch(() => undefined)}
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                  title="Delete achievement"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Event Gallery Management (Multi-Photo Upload up to 10 + Cover Thumbnail Selector) */}
@@ -567,13 +674,13 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
               Event Gallery Manager
             </h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              Upload up to 10 photos per school event from your computer or phone and pick the Cover Thumbnail.
+              Upload up to 10 photos per school event from your computer or phone, reorder them, and pick the Cover Thumbnail.
             </p>
           </div>
           <button
             type="button"
             onClick={startCreateAlbum}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <ImagePlus className="w-4 h-4" aria-hidden="true" />
@@ -642,49 +749,72 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
                   Tap or click to choose up to 10 school event photos from your phone or computer
                 </button>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   {albumPhotosList.map((photoSrc, idx) => {
                     const isCover = editingAlbum.url === photoSrc || (!editingAlbum.url && idx === 0);
+                    const photoKey = `${idx}::${photoSrc}`;
                     return (
                       <div
-                        key={`${idx}-${photoSrc.slice(0, 24)}`}
-                        className={`relative aspect-[4/3] rounded-lg overflow-hidden border transition-all group ${
+                        key={photoKey}
+                        {...albumPhotosSortable.getItemProps(photoKey)}
+                        className={`rounded-lg overflow-hidden border transition-all flex flex-col bg-stone-50 dark:bg-stone-950 ${
                           isCover
                             ? 'ring-2 ring-[var(--brand-primary)] dark:ring-[var(--brand-accent)] ring-offset-2 ring-offset-white dark:ring-offset-stone-900 border-transparent'
-                            : 'border-stone-200 dark:border-stone-700 opacity-85 hover:opacity-100'
-                        }`}
+                            : 'border-stone-200 dark:border-stone-700'
+                        } ${albumPhotosSortable.getItemDragClass(photoKey, idx)}`}
                       >
-                        <button
-                          type="button"
-                          onClick={() => setEditingAlbum({ ...editingAlbum, url: photoSrc })}
-                          className="w-full h-full block cursor-pointer"
-                          title="Set as Cover Thumbnail"
-                        >
-                          <SafeImage
-                            src={photoSrc}
-                            alt={`Event photo ${idx + 1}`}
-                            className="w-full h-full object-cover"
-                          />
-                        </button>
-
-                        {isCover && (
-                          <span
-                            className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-white shadow"
-                            style={{ backgroundColor: 'var(--brand-primary)' }}
+                        <div className="relative aspect-[4/3]">
+                          <button
+                            type="button"
+                            onClick={() => setEditingAlbum({ ...editingAlbum, url: photoSrc })}
+                            className="w-full h-full block cursor-pointer"
+                            title="Set as Cover Thumbnail"
                           >
-                            <Check className="w-2.5 h-2.5" aria-hidden="true" />
-                            <span>Cover Thumbnail</span>
-                          </span>
-                        )}
+                            <SafeImage
+                              src={photoSrc}
+                              alt={`Event photo ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveAlbumPhoto(idx)}
-                          className="absolute top-1.5 right-1.5 p-1 rounded-full bg-stone-950/75 text-white hover:bg-red-600 transition-colors cursor-pointer"
-                          aria-label={`Remove photo ${idx + 1}`}
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
+                          {isCover && (
+                            <span
+                              className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-white shadow pointer-events-none"
+                              style={{ backgroundColor: 'var(--brand-primary)' }}
+                            >
+                              <Check className="w-2.5 h-2.5" aria-hidden="true" />
+                              <span>Cover</span>
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveAlbumPhoto(idx)}
+                            className="absolute top-1.5 right-1.5 p-1 rounded-full bg-stone-950/75 text-white hover:bg-red-600 transition-colors cursor-pointer"
+                            aria-label={`Remove photo ${idx + 1}`}
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800">
+                          <DragHandle
+                            {...albumPhotosSortable.getHandleProps(photoSrc, idx)}
+                            size="xs"
+                            label="Drag to reorder album photo"
+                          />
+                          <div className="flex items-center gap-1">
+                            <OrderArrowButtons
+                              size="xs"
+                              index={idx}
+                              total={albumPhotosList.length}
+                              onMoveUp={() => moveAlbumPhoto(idx, 'up')}
+                              onMoveDown={() => moveAlbumPhoto(idx, 'down')}
+                              upLabel="Move photo earlier"
+                              downLabel="Move photo later"
+                            />
+                          </div>
+                        </div>
                       </div>
                     );
                   })}
@@ -784,67 +914,102 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
           </form>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.gallery.map((photo) => {
-            const albumCount =
-              photo.photos && photo.photos.length > 0 ? photo.photos.length : 1;
-            const categoryLabel =
-              photo.category === 'Campus' ? 'School Grounds' : photo.category;
-            return (
-              <div
-                key={photo.id}
-                className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden flex flex-col justify-between"
-              >
-                <div className="relative aspect-[4/3] bg-stone-100 dark:bg-stone-800">
-                  <SafeImage src={photo.url} alt={pickText(photo.caption, 'en')} />
-                  {albumCount > 1 && (
-                    <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-stone-950/75 text-white text-[11px] font-mono-num font-semibold">
-                      {albumCount} photos
+        {data.gallery.length === 0 ? (
+          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
+            No event albums published yet. Click &quot;Add Event Album&quot; to create one.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {data.gallery.map((photo, idx) => {
+              const albumCount =
+                photo.photos && photo.photos.length > 0 ? photo.photos.length : 1;
+              const categoryLabel =
+                photo.category === 'Campus' ? 'School Grounds' : photo.category;
+              return (
+                <div
+                  key={photo.id}
+                  {...albumSortable.getItemProps(photo.id)}
+                  className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden flex flex-col justify-between ${albumSortable.getItemDragClass(
+                    photo.id,
+                    idx
+                  )}`}
+                >
+                  <div className="relative aspect-[4/3] bg-stone-100 dark:bg-stone-800">
+                    <SafeImage src={photo.url} alt={pickText(photo.caption, 'en')} />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-stone-950/75 text-white text-[11px] font-mono-num font-semibold">
+                      #{String(idx + 1).padStart(2, '0')}
                     </span>
-                  )}
-                </div>
-                <div className="p-3.5 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-xs text-stone-500 dark:text-stone-400">
-                      {categoryLabel} · <span className="font-mono-num">{photo.date}</span>
+                    {albumCount > 1 && (
+                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-stone-950/75 text-white text-[11px] font-mono-num font-semibold">
+                        {albumCount} photos
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
+                    <div className="min-w-0">
+                      <div className="text-xs text-stone-500 dark:text-stone-400">
+                        {categoryLabel} · <span className="font-mono-num">{photo.date}</span>
+                      </div>
+                      <p className="text-xs font-medium text-stone-800 dark:text-stone-100 line-clamp-2 mt-0.5">
+                        {pickText(photo.caption, 'en')}
+                      </p>
                     </div>
-                    <p className="text-xs font-medium text-stone-800 dark:text-stone-100 line-clamp-2 mt-0.5">
-                      {pickText(photo.caption, 'en')}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsCreatingAlbum(false);
-                        setEditingAlbum({
-                          ...photo,
-                          photos:
-                            photo.photos && photo.photos.length > 0
-                              ? [...photo.photos]
-                              : [photo.url],
-                        });
-                      }}
-                      className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                      title="Edit event album"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void deleteGalleryPhoto(photo.id).catch(() => undefined)}
-                      className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                      title="Delete event album"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100 dark:border-stone-800">
+                      <DragHandle
+                        {...albumSortable.getHandleProps(photo, idx)}
+                        size="xs"
+                        label="Drag to reorder event album"
+                      />
+                      <div className="flex items-center gap-1 shrink-0">
+                        <OrderArrowButtons
+                          size="xs"
+                          index={idx}
+                          total={data.gallery.length}
+                          onMoveUp={() => void moveGalleryAlbum(idx, 'up')}
+                          onMoveDown={() => void moveGalleryAlbum(idx, 'down')}
+                          upLabel="Move event album earlier"
+                          downLabel="Move event album later"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsCreatingAlbum(false);
+                            setEditingAlbum({
+                              ...photo,
+                              photos:
+                                photo.photos && photo.photos.length > 0
+                                  ? [...photo.photos]
+                                  : [photo.url],
+                            });
+                          }}
+                          className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                          title="Edit event album"
+                          aria-label="Edit event album"
+                        >
+                          <Edit2 className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void deleteGalleryPhoto(photo.id).catch(() => undefined)}
+                          className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                          title="Delete event album"
+                          aria-label="Delete event album"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
+
+      <SortableDragOverlay state={achSortable.dragState} />
+      <SortableDragOverlay state={albumSortable.dragState} />
+      <SortableDragOverlay state={albumPhotosSortable.dragState} />
     </div>
   );
 };

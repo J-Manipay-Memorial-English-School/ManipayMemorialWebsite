@@ -87,9 +87,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   return (
     <div className="min-h-screen bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col lg:flex-row">
       {/* Admin Sidebar */}
-      <aside className="w-full lg:w-[270px] shrink-0 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col justify-between">
-        <div>
-          <div className="p-5 border-b border-stone-200 dark:border-stone-800 flex items-center gap-3">
+      <aside className="w-full lg:w-[270px] lg:sticky lg:top-0 lg:h-screen shrink-0 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col justify-between overflow-hidden">
+        <div className="min-h-0 flex-1 flex flex-col">
+          <div className="px-4 py-4 sm:p-5 border-b border-stone-200 dark:border-stone-800 flex items-center gap-3 shrink-0">
             <SchoolCrest className="w-9 h-9 shrink-0" />
             <div className="min-w-0">
               <div className="font-display text-sm font-semibold truncate">
@@ -101,7 +101,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             </div>
           </div>
 
-          <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto">
+          <nav className="px-3 py-2.5 lg:p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -147,16 +147,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 px-4 sm:px-8 border-b border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 backdrop-blur-md flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 truncate">
-            <span>Admin CMS</span>
-            <span className="mx-2">/</span>
+        <header className="min-h-16 px-4 sm:px-6 lg:px-8 py-2.5 border-b border-stone-200 dark:border-stone-800 bg-white/85 dark:bg-stone-900/85 backdrop-blur-md flex items-center justify-between gap-3 sticky top-0 z-30">
+          <div className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 truncate min-w-0">
+            <span className="hidden sm:inline">Admin CMS</span>
+            <span className="hidden sm:inline mx-2">/</span>
             <span className="font-semibold text-stone-900 dark:text-stone-100">
               {activeLabel}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleThemeMode}
@@ -173,7 +173,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             <button
               type="button"
               onClick={onBackToSite}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer hover:opacity-90 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer hover:opacity-90 whitespace-nowrap"
               style={{ backgroundColor: 'var(--brand-primary)' }}
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -191,7 +191,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto overflow-x-clip">
           {activeTab === 'general' && <AdminGeneralPanel />}
           {activeTab === 'principal' && <AdminPrincipalStatsPanel />}
           {activeTab === 'academics' && <AdminAcademicsPanel />}

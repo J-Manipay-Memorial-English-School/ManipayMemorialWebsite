@@ -9,8 +9,10 @@ import {
   Save,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
+import { arrayMove, usePointerSortable } from '../../hooks/usePointerSortable';
 import { SmartSystemIconKey, SmartSystemItem } from '../../types/school';
-import { cleanBilingual, hasAnyText } from '../../utils/schoolHelpers';
+import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
+import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
 function getIcon(key: SmartSystemIconKey) {
   switch (key) {
@@ -39,6 +41,24 @@ export const AdminSmartSystemsPanel: React.FC = () => {
   const updateItem = (id: string, patch: Partial<SmartSystemItem>) => {
     setSystems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   };
+
+  const moveSystem = (index: number, direction: 'up' | 'down') => {
+    setSystems((prev) => {
+      const targetIdx = direction === 'up' ? index - 1 : index + 1;
+      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
+      return arrayMove(prev, index, targetIdx);
+    });
+  };
+
+  const systemsSortable = usePointerSortable<SmartSystemItem>({
+    groupId: 'admin-smart-systems',
+    items: systems,
+    getId: (item) => item.id,
+    getLabel: (item, idx) => pickText(item.title, 'en') || `System 0${idx + 1}`,
+    onReorder: (nextList) => {
+      setSystems(nextList);
+    },
+  });
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +100,7 @@ export const AdminSmartSystemsPanel: React.FC = () => {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white shrink-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white w-full sm:w-auto shrink-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Save className="w-4 h-4" aria-hidden="true" />
@@ -94,47 +114,65 @@ export const AdminSmartSystemsPanel: React.FC = () => {
           return (
             <div
               key={sys.id}
-              className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 sm:p-6 space-y-4"
+              {...systemsSortable.getItemProps(sys.id)}
+              className={`rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 sm:p-6 space-y-4 ${systemsSortable.getItemDragClass(
+                sys.id,
+                idx
+              )}`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <DragHandle
+                    {...systemsSortable.getHandleProps(sys, idx)}
+                    label="Drag to reorder smart system"
+                  />
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
                     style={{ backgroundColor: 'var(--brand-primary-soft)' }}
                   >
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-mono-num text-stone-400 uppercase tracking-wider block">
-                      System 0{idx + 1}
+                      System {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
                       {sys.title.en || sys.title.ta}
                     </h3>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => updateItem(sys.id, { enabled: !sys.enabled })}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                    sys.enabled
-                      ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                      : 'border-stone-300 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
-                  }`}
-                >
-                  {sys.enabled ? (
-                    <>
-                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Visible on Home</span>
-                    </>
-                  ) : (
-                    <>
-                      <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Hidden</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-center">
+                  <OrderArrowButtons
+                    index={idx}
+                    total={systems.length}
+                    onMoveUp={() => moveSystem(idx, 'up')}
+                    onMoveDown={() => moveSystem(idx, 'down')}
+                    upLabel="Move smart system up"
+                    downLabel="Move smart system down"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateItem(sys.id, { enabled: !sys.enabled })}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      sys.enabled
+                        ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                        : 'border-stone-300 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                    }`}
+                  >
+                    {sys.enabled ? (
+                      <>
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Visible on Home</span>
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Hidden</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -215,6 +253,8 @@ export const AdminSmartSystemsPanel: React.FC = () => {
           );
         })}
       </div>
+
+      <SortableDragOverlay state={systemsSortable.dragState} />
     </form>
   );
 };
