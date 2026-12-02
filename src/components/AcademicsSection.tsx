@@ -99,7 +99,7 @@ export const AcademicsSection: React.FC = () => {
             No academic pathways are currently assigned to this category.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="columns-1 md:columns-2 lg:columns-3 gap-6">
             {filteredPrograms.map((program, idx) => {
               const titleText = pickText(program.title, language);
               const gradesText = pickText(program.grades, language);
@@ -117,18 +117,19 @@ export const AcademicsSection: React.FC = () => {
                 .join(' · ');
 
               return (
-                <motion.article
+                <div
                   key={program.id}
-                  layout
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.35, delay: idx * 0.04 }}
-                  className="flex flex-col justify-between rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 sm:p-7 hover:-translate-y-0.5 transition-transform duration-200"
+                  className="break-inside-avoid mb-6 inline-block w-full align-top"
                 >
-                  <div>
+                  <motion.article
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.15) }}
+                    className="flex flex-col rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 sm:p-7 hover:-translate-y-0.5 transition-transform duration-200"
+                  >
                     <div className="flex items-center justify-between gap-3 mb-4">
-                      <span className="font-mono-num text-xs font-semibold tracking-wider text-stone-500 dark:text-stone-400">
+                      <span className="font-mono-num text-xs font-semibold tracking-wider text-stone-500 dark:text-stone-400 min-w-0 break-words">
                         {badgeMeta}
                       </span>
                       <div
@@ -146,11 +147,11 @@ export const AcademicsSection: React.FC = () => {
                       </div>
                     </div>
 
-                    <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-1.5">
+                    <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-1.5 break-words">
                       {titleText}
                     </h3>
                     {gradesText && (
-                      <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-4">
+                      <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-4 break-words">
                         {gradesText}
                       </p>
                     )}
@@ -158,7 +159,7 @@ export const AcademicsSection: React.FC = () => {
                     {overviewText && (
                       <FormattedText
                         text={overviewText}
-                        className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5"
+                        className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5 break-words"
                       />
                     )}
 
@@ -173,20 +174,20 @@ export const AcademicsSection: React.FC = () => {
                           {subjectItems.map((sub, i) => (
                             <li
                               key={i}
-                              className="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200"
+                              className="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200 break-words"
                             >
                               <Check
                                 className="w-4 h-4 shrink-0 mt-0.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
                                 aria-hidden="true"
                               />
-                              <span>{sub}</span>
+                              <span className="min-w-0">{sub}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
                     )}
-                  </div>
-                </motion.article>
+                  </motion.article>
+                </div>
               );
             })}
           </div>

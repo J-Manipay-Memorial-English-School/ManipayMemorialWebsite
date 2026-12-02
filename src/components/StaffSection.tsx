@@ -118,50 +118,54 @@ export const StaffSection: React.FC = () => {
             {strings.staff.emptyState}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-5">
             {filteredTeachers.map((teacher, idx) => {
               const teacherName = pickText(teacher.name, language);
               const teacherRole = pickText(teacher.role, language);
               const teacherQuals = pickText(teacher.qualifications, language);
               return (
-                <motion.article
+                <div
                   key={teacher.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-30px' }}
-                  transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.15) }}
-                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex items-start gap-4 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-150"
+                  className="break-inside-avoid mb-5 inline-block w-full align-top"
                 >
-                  <div className="w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem] rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
-                    <ProfileAvatar
-                      photoUrl={teacher.photoUrl}
-                      defaultAvatar={teacher.defaultAvatar}
-                      name={teacherName}
-                      iconSizeClass="w-8 h-8"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-1 flex items-center gap-1.5">
-                      <User className="w-3 h-3 shrink-0" aria-hidden="true" />
-                      <span>{strings.staff.filters[teacher.category] || strings.staff.filters.Secondary}</span>
+                  <motion.article
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-30px' }}
+                    transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.15) }}
+                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex items-start gap-4 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-150"
+                  >
+                    <div className="w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem] rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
+                      <ProfileAvatar
+                        photoUrl={teacher.photoUrl}
+                        defaultAvatar={teacher.defaultAvatar}
+                        name={teacherName}
+                        iconSizeClass="w-8 h-8"
+                      />
                     </div>
 
-                    <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-50 leading-snug mb-1">
-                      {teacherName}
-                    </h4>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-1 flex items-center gap-1.5">
+                        <User className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>{strings.staff.filters[teacher.category] || strings.staff.filters.Secondary}</span>
+                      </div>
 
-                    <p className="text-sm text-stone-700 dark:text-stone-200 leading-snug">
-                      {teacherRole}
-                    </p>
+                      <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-50 leading-snug mb-1 break-words">
+                        {teacherName}
+                      </h4>
 
-                    {teacherQuals && (
-                      <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mt-1.5">
-                        {teacherQuals}
+                      <p className="text-sm text-stone-700 dark:text-stone-200 leading-snug break-words">
+                        {teacherRole}
                       </p>
-                    )}
-                  </div>
-                </motion.article>
+
+                      {teacherQuals && (
+                        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mt-1.5 break-words">
+                          {teacherQuals}
+                        </p>
+                      )}
+                    </div>
+                  </motion.article>
+                </div>
               );
             })}
           </div>
@@ -180,50 +184,54 @@ export const StaffSection: React.FC = () => {
               {strings.staff.nonAcademicEmptyState}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+            <div className="columns-1 sm:columns-2 lg:columns-3 gap-5">
               {nonAcademicStaff.map((member, idx) => {
                 const memberName = pickText(member.name, language);
                 const memberRole = pickText(member.role, language);
                 const memberQuals = pickText(member.qualifications, language);
                 return (
-                  <motion.article
+                  <div
                     key={member.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-30px' }}
-                    transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.15) }}
-                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex items-start gap-4 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-150"
+                    className="break-inside-avoid mb-5 inline-block w-full align-top"
                   >
-                    <div className="w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem] rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
-                      <ProfileAvatar
-                        photoUrl={member.photoUrl}
-                        defaultAvatar={member.defaultAvatar}
-                        name={memberName}
-                        iconSizeClass="w-8 h-8"
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-1 flex items-center gap-1.5">
-                        <Briefcase className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        <span>{strings.staff.nonAcademicHeading}</span>
+                    <motion.article
+                      initial={{ opacity: 0, y: 8 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '-30px' }}
+                      transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.15) }}
+                      className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex items-start gap-4 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-150"
+                    >
+                      <div className="w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem] rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
+                        <ProfileAvatar
+                          photoUrl={member.photoUrl}
+                          defaultAvatar={member.defaultAvatar}
+                          name={memberName}
+                          iconSizeClass="w-8 h-8"
+                        />
                       </div>
 
-                      <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-50 leading-snug mb-1">
-                        {memberName}
-                      </h4>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-1 flex items-center gap-1.5">
+                          <Briefcase className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>{strings.staff.nonAcademicHeading}</span>
+                        </div>
 
-                      <p className="text-sm text-stone-700 dark:text-stone-200 leading-snug">
-                        {memberRole}
-                      </p>
+                        <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-50 leading-snug mb-1 break-words">
+                          {memberName}
+                        </h4>
 
-                      {memberQuals && (
-                        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mt-1.5">
-                          {memberQuals}
+                        <p className="text-sm text-stone-700 dark:text-stone-200 leading-snug break-words">
+                          {memberRole}
                         </p>
-                      )}
-                    </div>
-                  </motion.article>
+
+                        {memberQuals && (
+                          <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mt-1.5 break-words">
+                            {memberQuals}
+                          </p>
+                        )}
+                      </div>
+                    </motion.article>
+                  </div>
                 );
               })}
             </div>
