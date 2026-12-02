@@ -45,7 +45,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
     return data.gallery.filter((p) => p.category === filter);
   }, [data.gallery, filter]);
 
-  const categories: GalleryFilter[] = ['All', 'Campus', 'Academics', 'Sports', 'Cultural'];
+  const categories: GalleryFilter[] = ['All', 'Seminars', 'Academics', 'Sports', 'Cultural'];
 
   const activeAlbum = useMemo(
     () => filteredAlbums.find((p) => p.id === activeAlbumId) ?? null,
@@ -202,7 +202,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
                       <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
-                        {strings.gallery.categories[album.category]}
+                        {strings.gallery.categories[album.category] || album.category}
                       </span>
                       <span aria-hidden="true">·</span>
                       <time className="font-mono-num" dateTime={album.date}>
@@ -264,7 +264,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
               <div className="text-xs sm:text-sm font-mono-num text-stone-300 truncate">
                 {String(albumPhotoIdx + 1).padStart(2, '0')} /{' '}
                 {String(albumPhotos.length).padStart(2, '0')} ·{' '}
-                {strings.gallery.categories[activeAlbum.category]} · {activeAlbum.date}
+                {strings.gallery.categories[activeAlbum.category] || activeAlbum.category} ·{' '}
+                {activeAlbum.date}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button

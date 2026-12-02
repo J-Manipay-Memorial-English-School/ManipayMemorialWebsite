@@ -104,7 +104,7 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
       url: '',
       photos: [],
       caption: { en: '', ta: '' },
-      category: 'Campus',
+      category: 'Seminars',
       date: new Date().toISOString().slice(0, 10),
     });
   };
@@ -837,7 +837,7 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
                   }
                   className="w-full px-3 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950"
                 >
-                  <option value="Campus">School Grounds</option>
+                  <option value="Seminars">Seminars &amp; Meetings</option>
                   <option value="Academics">Academics</option>
                   <option value="Sports">Sports</option>
                   <option value="Cultural">Cultural</option>
@@ -924,7 +924,9 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
               const albumCount =
                 photo.photos && photo.photos.length > 0 ? photo.photos.length : 1;
               const categoryLabel =
-                photo.category === 'Campus' ? 'School Grounds' : photo.category;
+                photo.category === 'Seminars' || (photo.category as string) === 'Campus'
+                  ? 'Seminars & Meetings'
+                  : photo.category;
               return (
                 <div
                   key={photo.id}

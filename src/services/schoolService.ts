@@ -49,6 +49,10 @@ function normalizeSchoolData(parsed: Partial<SchoolData>): SchoolData {
       : defaults.gallery
   ).map((item) => ({
     ...item,
+    category:
+      (item.category as string) === 'Campus'
+        ? ('Seminars' as const)
+        : item.category,
     photos:
       Array.isArray(item.photos) && item.photos.length > 0 ? item.photos : [item.url],
   }));

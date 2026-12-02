@@ -179,7 +179,7 @@ export const UI_STRINGS: Record<Language, {
     subtitle: string;
     categories: {
       All: string;
-      Campus: string;
+      Seminars: string;
       Academics: string;
       Sports: string;
       Cultural: string;
@@ -396,7 +396,7 @@ export const UI_STRINGS: Record<Language, {
       subtitle: 'Moments from laboratories, inter-house sports meets, cultural assemblies, and annual prize-giving ceremonies.',
       categories: {
         All: 'All Photos',
-        Campus: 'School Grounds',
+        Seminars: 'Seminars & Meetings',
         Academics: 'Academics',
         Sports: 'Sports',
         Cultural: 'Cultural',
@@ -455,7 +455,7 @@ export const UI_STRINGS: Record<Language, {
     homeGallery: {
       kicker: 'பாடசாலைச் சூழல்',
       heading: 'எமது பாடசாலையின் எழில்மிகு காட்சிகள்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் சுற்றுச்சூழல்',
+      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் சுற்றுச்சூழல்',
       viewAllGallery: 'நிகழ்வுப் படத்தொகுப்பைக் காண்க',
     },
     header: {
@@ -533,7 +533,7 @@ export const UI_STRINGS: Record<Language, {
     staff: {
       kicker: 'தலைமைத்துவமும் பணியாளர் குழாமும்',
       heading: 'அதிபர் மற்றும் பணியாளர் குழாம்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் கல்வி மற்றும் நிர்வாகப் பணிகளை வழிநடத்தும் அதிபர், ஆசிரியர்கள் மற்றும் கல்விசாரா ஊழியர்களின் விபரங்கள்.',
+      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் கல்வி மற்றும் நிர்வாகப் பணிகளை வழிநடத்தும் அதிபர், ஆசிரியர்கள் மற்றும் கல்விசாரா ஊழியர்களின் விபரங்கள்.',
       principalRoleLabel: 'பாடசாலைத் தலைமைத்துவம் · அதிபர்',
       teachersHeading: 'ஆசிரியர்கள்',
       nonAcademicHeading: 'கல்விசாரா ஊழியர்கள்',
@@ -548,7 +548,7 @@ export const UI_STRINGS: Record<Language, {
     formerPrincipals: {
       kicker: 'பாரம்பரியத்தின் வழிகாட்டிகள்',
       heading: 'முன்னாள் அதிபர்கள்',
-      subtitle: 'தலைமுறைகளாக யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையை வழிநடத்தி உயர்த்திய முன்னாள் அதிபர்களுக்கான நன்றிப் பதிவு.',
+      subtitle: 'தலைமுறைகளாக யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையை வழிநடத்தி உயர்த்திய முன்னாள் அதிபர்களுக்கான நன்றிப் பதிவு.',
       tenureLabel: 'பணிக்காலம்',
       emptyState: 'முன்னாள் அதிபர் விபரங்கள் இன்னும் சேர்க்கப்படவில்லை.',
     },
@@ -570,7 +570,7 @@ export const UI_STRINGS: Record<Language, {
     smartSystems: {
       kicker: 'எண்ணிமப் பாடசாலைக் கட்டமைப்பு',
       heading: 'எமது ஸ்மார்ட் அமைப்புகள்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் அன்றாட நிர்வாகம், வரவுப் பதிவு, பரீட்சை அறிக்கை மற்றும் நேர ஒழுங்கமைப்பை வழிநடத்தும் எண்ணிமத் தளங்கள்.',
+      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் அன்றாட நிர்வாகம், வரவுப் பதிவு, பரீட்சை அறிக்கை மற்றும் நேர ஒழுங்கமைப்பை வழிநடத்தும் எண்ணிமத் தளங்கள்.',
       launchButton: 'தளத்தைத் திறக்க',
       comingSoon: 'இணைப்பு விரைவில்',
     },
@@ -613,7 +613,7 @@ export const UI_STRINGS: Record<Language, {
       subtitle: 'ஆய்வுகூடப் பயிற்சிகள், இல்ல விளையாட்டுப் போட்டிகள், கலாச்சார விழாக்கள் மற்றும் வருடாந்த பரிசளிப்பு நிகழ்வுகள்.',
       categories: {
         All: 'அனைத்துப் படங்களும்',
-        Campus: 'பாடசாலைச் சூழல்',
+        Seminars: 'கருத்தரங்குகள் மற்றும் கூட்டங்கள்',
         Academics: 'கல்வி',
         Sports: 'விளையாட்டு',
         Cultural: 'கலாச்சாரம்',
@@ -627,7 +627,7 @@ export const UI_STRINGS: Record<Language, {
     contact: {
       kicker: 'வருகை மற்றும் தொடர்பு',
       heading: 'தொடர்புகள் மற்றும் பாடசாலை அமைவிடம்',
-      subtitle: 'மாணவர் அனுமதி, பழைய மாணவர் தொடர்புகள் மற்றும் அலுவலகத் தகவல்களுக்கு மானிப்பாய் மெமோறியல் லேன் பாடசாலையைத் தொடர்பு கொள்ளவும்.',
+      subtitle: 'மாணவர் அனுமதி, பழைய மாணவர் தொடர்புகள் மற்றும் அலுவலகத் தகவல்களுக்கு மானிப்பாய் மெமோரியல் லேன் பாடசாலையைத் தொடர்பு கொள்ளவும்.',
       addressLabel: 'பாடசாலை முகவரி',
       phoneLabel: 'அலுவலகத் தொலைபேசி',
       emailLabel: 'மின்னஞ்சல்',
@@ -648,7 +648,7 @@ export const UI_STRINGS: Record<Language, {
       quickLinks: 'பிரிவுகள்',
       schoolInfo: 'பாடசாலைத் தகவல்கள்',
       adminPortal: 'நிர்வாகப் பக்கம்',
-      copyright: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+      copyright: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
     },
   },
 };
