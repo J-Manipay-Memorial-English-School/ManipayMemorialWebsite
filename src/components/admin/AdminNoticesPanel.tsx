@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Edit2, FileText, Paperclip, Pin, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
 import { arrayMove, usePointerSortable } from '../../hooks/usePointerSortable';
-import { NoticeCategory, NoticeItem } from '../../types/school';
+import { BilingualText, NoticeCategory, NoticeItem } from '../../types/school';
 import { cleanBilingual, hasAnyText, pickText } from '../../utils/schoolHelpers';
 import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
 
@@ -10,6 +10,7 @@ const EMPTY_NOTICE: Omit<NoticeItem, 'id'> = {
   title: { en: '', ta: '' },
   summary: { en: '', ta: '' },
   content: { en: '', ta: '' },
+  bulletinText: { en: '', ta: '' },
   category: 'Circulars',
   date: new Date().toISOString().slice(0, 10),
   pinned: false,
@@ -28,6 +29,9 @@ export const AdminNoticesPanel: React.FC = () => {
   } = useSchoolData();
   const [editing, setEditing] = useState<NoticeItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [pinPromptNotice, setPinPromptNotice] = useState<NoticeItem | null>(null);
+  const [pinBulletinDraft, setPinBulletinDraft] = useState<BilingualText>({ en: '', ta: '' });
+  const [pinSaving, setPinSaving] = useState(false);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
 
   const moveNotice = async (index: number, direction: 'up' | 'down') => {
@@ -92,6 +96,15 @@ export const AdminNoticesPanel: React.FC = () => {
       return;
     }
 
+    const cleanedBulletin = cleanBilingual(editing.bulletinText);
+    if (editing.pinned && !hasAnyText(cleanedBulletin)) {
+      showToast(
+        'Please enter a short bulletin sentence (English or Tamil) before pinning this notice to the top bulletins.',
+        'error'
+      );
+      return;
+    }
+
     const cleanedContent = cleanBilingual(editing.content);
     const cleanedSummary = cleanBilingual(editing.summary);
 
@@ -101,11 +114,47 @@ export const AdminNoticesPanel: React.FC = () => {
         title: cleanBilingual(editing.title),
         summary: cleanedSummary,
         content: hasAnyText(cleanedContent) ? cleanedContent : cleanedSummary,
+        bulletinText: hasAnyText(cleanedBulletin) ? cleanedBulletin : undefined,
       });
       setEditing(null);
       setIsCreating(false);
     } catch {
       // Toast error handled in SchoolDataContext
+    }
+  };
+
+  const handlePinButtonClick = (notice: NoticeItem) => {
+    if (notice.pinned) {
+      void togglePinNotice(notice.id).catch(() => undefined);
+      return;
+    }
+    setPinPromptNotice(notice);
+    setPinBulletinDraft({
+      en: notice.bulletinText?.en || '',
+      ta: notice.bulletinText?.ta || '',
+    });
+  };
+
+  const handleConfirmPinPrompt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pinPromptNotice) return;
+    const cleaned = cleanBilingual(pinBulletinDraft);
+    if (!hasAnyText(cleaned)) {
+      showToast(
+        'Please enter a short bulletin sentence in English or Tamil before pinning.',
+        'error'
+      );
+      return;
+    }
+    setPinSaving(true);
+    try {
+      await togglePinNotice(pinPromptNotice.id, cleaned);
+      setPinPromptNotice(null);
+      setPinBulletinDraft({ en: '', ta: '' });
+    } catch {
+      // Toast handled in SchoolDataContext
+    } finally {
+      setPinSaving(false);
     }
   };
 
@@ -335,36 +384,105 @@ export const AdminNoticesPanel: React.FC = () => {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            <label className="inline-flex items-center gap-2 text-sm text-stone-700 dark:text-stone-200 cursor-pointer">
+          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 p-4 space-y-3">
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-800 dark:text-stone-100 cursor-pointer">
               <input
                 type="checkbox"
                 checked={editing.pinned}
-                onChange={(e) => setEditing({ ...editing, pinned: e.target.checked })}
+                onChange={(e) =>
+                  setEditing({
+                    ...editing,
+                    pinned: e.target.checked,
+                    bulletinText: editing.bulletinText ?? { en: '', ta: '' },
+                  })
+                }
                 className="rounded border-stone-300"
               />
-              <span>Pin notice to top of board</span>
+              <span>Pin notice to top of board (also publishes to top Bulletins bar)</span>
             </label>
 
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(null);
-                  setIsCreating(false);
-                }}
-                className="px-4 py-2 rounded-lg text-sm font-medium border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-5 py-2 rounded-lg text-sm font-semibold text-white cursor-pointer hover:opacity-90"
-                style={{ backgroundColor: 'var(--brand-primary)' }}
-              >
-                {isCreating ? 'Publish Notice' : 'Update Notice'}
-              </button>
-            </div>
+            {editing.pinned && (
+              <div className="pt-2 border-t border-stone-200 dark:border-stone-800 space-y-3">
+                <div>
+                  <p className="text-xs font-semibold text-stone-700 dark:text-stone-200">
+                    Short Bulletin Sentence (Required to Pin)
+                  </p>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                    Displayed in the top scrolling Bulletins bar while this notice is pinned. Enter English, Tamil, or both.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                      Bulletin Sentence (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={editing.bulletinText?.en || ''}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          bulletinText: {
+                            en: e.target.value,
+                            ta: editing.bulletinText?.ta || '',
+                          },
+                        })
+                      }
+                      placeholder="Short 1-sentence bulletin highlight in English..."
+                      className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                      Bulletin Sentence (தமிழ்)
+                    </label>
+                    <input
+                      type="text"
+                      value={editing.bulletinText?.ta || ''}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          bulletinText: {
+                            en: editing.bulletinText?.en || '',
+                            ta: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="முக்கிய செய்திகள் பட்டையில் காட்ட வேண்டிய சுருக்கமான வாக்கியம்..."
+                      className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
+                    />
+                  </div>
+                </div>
+
+                {!hasAnyText(editing.bulletinText) && (
+                  <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                    Enter a short bulletin sentence in English or Tamil to save this notice as pinned.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(null);
+                setIsCreating(false);
+              }}
+              className="px-4 py-2 rounded-lg text-sm font-medium border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={editing.pinned && !hasAnyText(editing.bulletinText)}
+              className="px-5 py-2 rounded-lg text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ backgroundColor: 'var(--brand-primary)' }}
+            >
+              {isCreating ? 'Publish Notice' : 'Update Notice'}
+            </button>
           </div>
         </form>
       )}
@@ -423,6 +541,14 @@ export const AdminNoticesPanel: React.FC = () => {
                   <h4 className="font-semibold text-sm sm:text-base text-stone-900 dark:text-stone-100 truncate">
                     {pickText(notice.title, 'en')}
                   </h4>
+                  {notice.pinned && hasAnyText(notice.bulletinText) && (
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 break-words">
+                      <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
+                        Bulletin:
+                      </span>{' '}
+                      {pickText(notice.bulletinText, 'en') || pickText(notice.bulletinText, 'ta')}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -437,13 +563,13 @@ export const AdminNoticesPanel: React.FC = () => {
                 />
                 <button
                   type="button"
-                  onClick={() => void togglePinNotice(notice.id).catch(() => undefined)}
+                  onClick={() => handlePinButtonClick(notice)}
                   className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                     notice.pinned
                       ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] dark:border-[var(--brand-accent)] dark:text-[var(--brand-accent)]'
                       : 'border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
                   }`}
-                  title={notice.pinned ? 'Unpin notice' : 'Pin notice'}
+                  title={notice.pinned ? 'Unpin notice (removes from top bulletins)' : 'Pin notice to top bulletins'}
                   aria-label={notice.pinned ? 'Unpin notice' : 'Pin notice'}
                 >
                   <Pin className="w-3.5 h-3.5" />
@@ -452,7 +578,10 @@ export const AdminNoticesPanel: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setIsCreating(false);
-                    setEditing(notice);
+                    setEditing({
+                      ...notice,
+                      bulletinText: notice.bulletinText ?? { en: '', ta: '' },
+                    });
                   }}
                   className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
                   title="Edit notice"
@@ -474,6 +603,98 @@ export const AdminNoticesPanel: React.FC = () => {
           ))
         )}
       </div>
+
+      {/* Prompt for short bilingual bulletin sentence when pinning from the list */}
+      {pinPromptNotice && (
+        <div
+          className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPinPromptNotice(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pin notice to top bulletins"
+        >
+          <form
+            onSubmit={handleConfirmPinPrompt}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 sm:p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-stone-200 dark:border-stone-800">
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+                  Pin Notice to Top Bulletins
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 break-words">
+                  {pickText(pinPromptNotice.title, 'en')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPinPromptNotice(null)}
+                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer shrink-0"
+                aria-label="Cancel pinning"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+              Enter a short bulletin sentence (English, தமிழ், or both) to display in the top scrolling Bulletins bar. Pinning is enabled once bulletin text is entered.
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                  Bulletin Sentence (English)
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={pinBulletinDraft.en}
+                  onChange={(e) =>
+                    setPinBulletinDraft((prev) => ({ ...prev, en: e.target.value }))
+                  }
+                  placeholder="Short 1-sentence bulletin highlight in English..."
+                  className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                  Bulletin Sentence (தமிழ்)
+                </label>
+                <input
+                  type="text"
+                  value={pinBulletinDraft.ta}
+                  onChange={(e) =>
+                    setPinBulletinDraft((prev) => ({ ...prev, ta: e.target.value }))
+                  }
+                  placeholder="முக்கிய செய்திகள் பட்டையில் காட்ட வேண்டிய சுருக்கமான வாக்கியம்..."
+                  className="w-full px-3.5 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setPinPromptNotice(null)}
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={pinSaving || !hasAnyText(pinBulletinDraft)}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ backgroundColor: 'var(--brand-primary)' }}
+              >
+                <Pin className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{pinSaving ? 'Pinning...' : 'Pin to Top Bulletins'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <SortableDragOverlay state={noticesSortable.dragState} />
     </div>

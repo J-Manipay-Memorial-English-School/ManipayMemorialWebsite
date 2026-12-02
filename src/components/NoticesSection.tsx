@@ -199,16 +199,16 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                       )}
                     </div>
 
-                    <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-1.5">
+                    <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-1.5 break-words">
                       {titleText}
                     </h3>
                     <FormattedText
                       text={summaryText}
-                      className="space-y-2 text-sm text-stone-600 dark:text-stone-300 leading-relaxed"
+                      className="space-y-2 text-sm text-stone-600 dark:text-stone-300 leading-relaxed break-words"
                     />
                   </div>
 
-                  <div className="shrink-0 flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0">
                     {notice.attachment && (
                       <button
                         type="button"
@@ -218,30 +218,30 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                             title: titleText,
                           })
                         }
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white transition-opacity hover:opacity-90 cursor-pointer max-w-full text-left"
                         style={{ backgroundColor: 'var(--brand-primary)' }}
                       >
                         <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{formatAttachmentLabel(notice.attachment)}</span>
+                        <span className="break-words">{formatAttachmentLabel(notice.attachment)}</span>
                       </button>
                     )}
 
                     <button
                       type="button"
                       onClick={() => onSelectNotice(notice)}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>{strings.notices.readFull}</span>
-                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => void handleShareNotice(notice)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
                       aria-label={`${strings.common.share}: ${titleText}`}
                     >
-                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{strings.common.share}</span>
                     </button>
                   </div>
@@ -272,28 +272,28 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
               exit={{ x: '100%' }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl h-full bg-white dark:bg-stone-900 border-l border-stone-200 dark:border-stone-800 shadow-2xl overflow-y-auto p-6 sm:p-10 flex flex-col justify-between"
+              className="w-full max-w-xl h-[100dvh] bg-white dark:bg-stone-900 border-l border-stone-200 dark:border-stone-800 shadow-2xl overflow-y-auto overflow-x-hidden p-4 sm:p-8 md:p-10 flex flex-col justify-between"
             >
-              <div>
-                <div className="flex items-center justify-between gap-3 pb-5 mb-6 border-b border-stone-200 dark:border-stone-800">
-                  <div className="text-xs font-mono-num text-stone-500 dark:text-stone-400 truncate">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-stone-200 dark:border-stone-800">
+                  <div className="text-xs font-mono-num text-stone-500 dark:text-stone-400 min-w-0 break-words">
                     {selectedNotice.referenceCode} · {selectedNotice.date}
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 ml-auto shrink-0 max-w-full">
                     <button
                       type="button"
                       onClick={() => void handleShareNotice(selectedNotice)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer whitespace-nowrap"
                     >
-                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{strings.common.share}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onSelectNotice(null)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer whitespace-nowrap"
                     >
-                      <X className="w-4 h-4" aria-hidden="true" />
+                      <X className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{strings.notices.closeDrawer}</span>
                     </button>
                   </div>
@@ -302,32 +302,32 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                 <div className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mb-2">
                   {strings.notices.categories[selectedNotice.category]}
                 </div>
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-stone-50 mb-5">
+                <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-semibold text-stone-900 dark:text-stone-50 mb-5 break-words">
                   {pickText(selectedNotice.title, language)}
                 </h3>
 
                 <FormattedText
                   text={pickText(selectedNotice.content, language)}
-                  className="space-y-4 text-[15px] sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed"
+                  className="space-y-4 text-[15px] sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed break-words"
                 />
 
                 {selectedNotice.attachment && (
-                  <div className="mt-8 p-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="mt-8 p-4 sm:p-5 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950 flex flex-col gap-3.5 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0">
                       <div className="p-2.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0">
                         <FileText className="w-5 h-5" aria-hidden="true" />
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-0.5">
                           {strings.notices.attachmentLabel}
                         </p>
-                        <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
+                        <p className="text-sm font-medium text-stone-900 dark:text-stone-100 break-words [overflow-wrap:anywhere]">
                           {selectedNotice.attachment.name}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-0">
                       <button
                         type="button"
                         onClick={() =>
@@ -336,11 +336,11 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                             title: pickText(selectedNotice.title, language),
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer hover:opacity-90 transition-opacity text-center max-w-full"
                         style={{ backgroundColor: 'var(--brand-primary)' }}
                       >
-                        <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{formatAttachmentLabel(selectedNotice.attachment)}</span>
+                        <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span className="break-words">{formatAttachmentLabel(selectedNotice.attachment)}</span>
                       </button>
 
                       <a
@@ -356,17 +356,17 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                             ? undefined
                             : 'noopener noreferrer'
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors text-center max-w-full"
                       >
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{strings.notices.downloadAttachment}</span>
+                        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span className="break-words">{strings.notices.downloadAttachment}</span>
                       </a>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="mt-10 pt-5 border-t border-stone-200 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400">
+              <div className="mt-8 sm:mt-10 pt-5 border-t border-stone-200 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400 break-words">
                 {pickText(data.schoolName, language)} · {pickText(data.contact.address, language)}
               </div>
             </motion.div>
@@ -382,7 +382,7 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-[60] bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-[60] bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
             onClick={() => setPreviewAttachment(null)}
             role="dialog"
             aria-modal="true"
@@ -394,18 +394,18 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.18 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              className="w-full max-w-4xl rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
             >
-              <div className="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-4">
-                <div className="min-w-0">
+              <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 truncate">
                     {previewAttachment.title}
                   </p>
-                  <h4 className="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 truncate">
+                  <h4 className="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 break-words [overflow-wrap:anywhere]">
                     {previewAttachment.attachment.name}
                   </h4>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 ml-auto shrink-0 max-w-full">
                   <a
                     href={previewAttachment.attachment.dataUrl}
                     download={previewAttachment.attachment.name}
@@ -419,16 +419,16 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                         ? undefined
                         : 'noopener noreferrer'
                     }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:opacity-90 transition-opacity max-w-full"
                     style={{ backgroundColor: 'var(--brand-primary)' }}
                   >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{strings.notices.downloadAttachment}</span>
+                    <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="break-words">{strings.notices.downloadAttachment}</span>
                   </a>
                   <button
                     type="button"
                     onClick={() => setPreviewAttachment(null)}
-                    className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                    className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer shrink-0"
                     aria-label={strings.notices.closeDrawer}
                   >
                     <X className="w-4 h-4" />
@@ -436,19 +436,19 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 sm:p-6 bg-stone-100 dark:bg-stone-950 overflow-auto flex-1 flex items-center justify-center">
+              <div className="p-3 sm:p-6 bg-stone-100 dark:bg-stone-950 overflow-auto flex-1 flex items-center justify-center">
                 {previewAttachment.attachment.mimeType === 'application/pdf' ||
                 previewAttachment.attachment.name.toLowerCase().endsWith('.pdf') ? (
                   <iframe
                     src={previewAttachment.attachment.dataUrl}
                     title={previewAttachment.attachment.name}
-                    className="w-full h-[68vh] rounded-lg border border-stone-200 dark:border-stone-800 bg-white"
+                    className="w-full h-[68dvh] rounded-lg border border-stone-200 dark:border-stone-800 bg-white"
                   />
                 ) : (
                   <img
                     src={previewAttachment.attachment.dataUrl}
                     alt={previewAttachment.attachment.name}
-                    className="max-h-[68vh] max-w-full w-auto object-contain rounded-lg shadow-md"
+                    className="max-h-[68dvh] max-w-full w-auto object-contain rounded-lg shadow-md"
                   />
                 )}
               </div>

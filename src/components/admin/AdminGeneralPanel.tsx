@@ -2,38 +2,23 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Loader2,
   Music,
-  Plus,
+  Pin,
   RotateCcw,
   Save,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
-import { usePointerSortable } from '../../hooks/usePointerSortable';
 import { BilingualText, HeritageConfig, HeroConfig } from '../../types/school';
 import {
   cleanBilingual,
   hasAnyText,
   normalizeLineBreaks,
+  pickText,
   splitParagraphs,
 } from '../../utils/schoolHelpers';
 import { SafeImage } from '../SafeImage';
 import { SchoolCrest } from '../SchoolCrest';
-import { DragHandle, OrderArrowButtons, SortableDragOverlay } from './SortableControls';
-
-interface TickerRow {
-  rowId: string;
-  en: string;
-  ta: string;
-}
-
-function toTickerRows(items: BilingualText[] | undefined): TickerRow[] {
-  return (items || []).map((item, idx) => ({
-    rowId: `tkr-${idx}-${Math.random().toString(36).slice(2, 7)}`,
-    en: item?.en || '',
-    ta: item?.ta || '',
-  }));
-}
 
 export const AdminGeneralPanel: React.FC = () => {
   const {
@@ -50,9 +35,6 @@ export const AdminGeneralPanel: React.FC = () => {
   const [schoolLogoUrl, setSchoolLogoUrl] = useState<string>(data.schoolLogoUrl);
   const [headerTickerLabel, setHeaderTickerLabel] = useState<BilingualText>(
     data.headerTickerLabel || { en: 'Bulletins', ta: 'முக்கிய செய்திகள்' }
-  );
-  const [tickerRows, setTickerRows] = useState<TickerRow[]>(() =>
-    toTickerRows(data.tickerAnnouncements)
   );
   const [primaryAddress, setPrimaryAddress] = useState<BilingualText>(data.contact.address);
   const [schoolType, setSchoolType] = useState<BilingualText>(data.contact.schoolType);
@@ -82,7 +64,6 @@ export const AdminGeneralPanel: React.FC = () => {
     setHeaderTickerLabel(
       data.headerTickerLabel || { en: 'Bulletins', ta: 'முக்கிய செய்திகள்' }
     );
-    setTickerRows(toTickerRows(data.tickerAnnouncements));
     setPrimaryAddress(data.contact.address);
     setSchoolType(data.contact.schoolType);
     setHero(data.hero);
@@ -94,48 +75,11 @@ export const AdminGeneralPanel: React.FC = () => {
     data.shortName,
     data.schoolLogoUrl,
     data.headerTickerLabel,
-    data.tickerAnnouncements,
     data.contact.address,
     data.contact.schoolType,
     data.hero,
     data.heritage,
   ]);
-
-  const addTickerRow = () => {
-    setTickerRows((prev) => [
-      ...prev,
-      { rowId: `tkr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, en: '', ta: '' },
-    ]);
-  };
-
-  const updateTickerRow = (rowId: string, lang: 'en' | 'ta', value: string) => {
-    setTickerRows((prev) =>
-      prev.map((row) => (row.rowId === rowId ? { ...row, [lang]: value } : row))
-    );
-  };
-
-  const moveTickerRow = (index: number, direction: 'up' | 'down') => {
-    setTickerRows((prev) => {
-      const targetIdx = direction === 'up' ? index - 1 : index + 1;
-      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
-      const next = [...prev];
-      const [moved] = next.splice(index, 1);
-      next.splice(targetIdx, 0, moved);
-      return next;
-    });
-  };
-
-  const removeTickerRow = (rowId: string) => {
-    setTickerRows((prev) => prev.filter((row) => row.rowId !== rowId));
-  };
-
-  const tickerSortable = usePointerSortable<TickerRow>({
-    groupId: 'admin-ticker-rows',
-    items: tickerRows,
-    getId: (row) => row.rowId,
-    getLabel: (row, idx) => row.en.trim() || row.ta.trim() || `Bulletin #${idx + 1}`,
-    onReorder: (nextRows) => setTickerRows(nextRows),
-  });
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,10 +87,6 @@ export const AdminGeneralPanel: React.FC = () => {
       showToast('Please enter the full school name in English or Tamil.', 'error');
       return;
     }
-
-    const cleanedAnnouncements = tickerRows
-      .filter((row) => row.en.trim() || row.ta.trim())
-      .map((row) => cleanBilingual({ en: row.en, ta: row.ta }));
 
     setSaving(true);
     try {
@@ -157,7 +97,7 @@ export const AdminGeneralPanel: React.FC = () => {
           : cleanBilingual(schoolName),
         schoolLogoUrl,
         headerTickerLabel: cleanBilingual(headerTickerLabel),
-        tickerAnnouncements: cleanedAnnouncements,
+        tickerAnnouncements: data.tickerAnnouncements,
         primaryAddress: cleanBilingual(primaryAddress),
         schoolType: cleanBilingual(schoolType),
         hero: {
@@ -492,26 +432,19 @@ export const AdminGeneralPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Header Announcement Ticker */}
+      {/* 3. Header Announcement Ticker (Auto-synced from Pinned Notices) */}
       <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-              3. Top Header Announcement Ticker
-            </h3>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              Add, edit, reorder, or remove scrolling bulletin announcements in the top bar. Leave empty to hide the ticker bar.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={addTickerRow}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer hover:opacity-90 shrink-0"
-            style={{ backgroundColor: 'var(--brand-primary)' }}
-          >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Add Announcement</span>
-          </button>
+        <div>
+          <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+            3. Top Header Bulletins Bar
+          </h3>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+            Bulletins in the top scrolling bar are automatically synced from pinned notices in{' '}
+            <strong className="font-semibold text-stone-700 dark:text-stone-200">
+              Notices &amp; Announcements
+            </strong>
+            . Unpinning a notice immediately removes it from the top bar.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -545,73 +478,39 @@ export const AdminGeneralPanel: React.FC = () => {
           </div>
         </div>
 
-        {tickerRows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-stone-300 dark:border-stone-700 p-4 text-center text-xs text-stone-500 dark:text-stone-400">
-            No ticker announcements active. Click &ldquo;Add Announcement&rdquo; above to show the top scrolling ticker.
+        <div className="rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200">
+            <Pin className="w-3.5 h-3.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]" aria-hidden="true" />
+            <span>Active Pinned Notice Bulletins ({data.notices.filter((n) => n.pinned).length})</span>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {tickerRows.map((row, index) => (
-              <div
-                key={row.rowId}
-                {...tickerSortable.getItemProps(row.rowId)}
-                className={`rounded-lg border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/60 p-3.5 space-y-2.5 ${tickerSortable.getItemDragClass(
-                  row.rowId,
-                  index
-                )}`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <DragHandle
-                      size="xs"
-                      {...tickerSortable.getHandleProps(row, index)}
-                      label="Drag to reorder bulletin"
-                    />
-                    <span className="font-mono-num text-xs font-semibold text-stone-500 dark:text-stone-400">
-                      Bulletin #{String(index + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <OrderArrowButtons
-                      size="xs"
-                      index={index}
-                      total={tickerRows.length}
-                      onMoveUp={() => moveTickerRow(index, 'up')}
-                      onMoveDown={() => moveTickerRow(index, 'down')}
-                      upLabel="Move bulletin up"
-                      downLabel="Move bulletin down"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeTickerRow(row.rowId)}
-                      className="p-1.5 rounded-md border border-stone-200 dark:border-stone-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                      title="Remove bulletin"
-                      aria-label="Remove ticker item"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    value={row.en}
-                    onChange={(e) => updateTickerRow(row.rowId, 'en', e.target.value)}
-                    placeholder="Announcement text (English)"
-                    className="w-full px-3 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
-                  />
-                  <input
-                    type="text"
-                    value={row.ta}
-                    onChange={(e) => updateTickerRow(row.rowId, 'ta', e.target.value)}
-                    placeholder="அறிவிப்பு வாசகம் (தமிழ்)"
-                    className="w-full px-3 py-2 rounded-lg text-sm border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+          {data.notices.filter((n) => n.pinned).length === 0 ? (
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              No notices are currently pinned. Pin any notice under Notices &amp; Announcements to display it in the top Bulletins bar.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {data.notices
+                .filter((n) => n.pinned)
+                .map((notice) => (
+                  <li
+                    key={notice.id}
+                    className="rounded-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3 py-2 text-xs space-y-0.5"
+                  >
+                    <p className="font-medium text-stone-900 dark:text-stone-100 break-words">
+                      {hasAnyText(notice.bulletinText)
+                        ? pickText(notice.bulletinText, 'en')
+                        : pickText(notice.title, 'en')}
+                    </p>
+                    {(notice.bulletinText?.ta?.trim() || notice.title.ta?.trim()) && (
+                      <p className="text-stone-500 dark:text-stone-400 break-words">
+                        {notice.bulletinText?.ta?.trim() || notice.title.ta}
+                      </p>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          )}
+        </div>
       </div>
 
       {/* 4. Hero Banner, Location Tag, Headlines & CTA Buttons */}
@@ -1258,7 +1157,6 @@ export const AdminGeneralPanel: React.FC = () => {
           <span>{saving ? 'Saving...' : 'Save All Identity, Banner & Heritage Changes'}</span>
         </button>
       </div>
-      <SortableDragOverlay state={tickerSortable.dragState} />
     </form>
   );
 };

@@ -40,6 +40,8 @@ import {
   ToastItem,
 } from '../types/school';
 import {
+  cleanBilingual,
+  hasAnyText,
   pickText,
   readAttachmentFile,
   readAudioFile,
@@ -116,7 +118,7 @@ interface SchoolDataContextValue {
   }) => Promise<void>;
   upsertNotice: (notice: NoticeItem) => Promise<void>;
   deleteNotice: (id: string) => Promise<void>;
-  togglePinNotice: (id: string) => Promise<void>;
+  togglePinNotice: (id: string, bulletinText?: BilingualText) => Promise<void>;
   reorderNotices: (notices: NoticeItem[]) => Promise<void>;
   upsertAchievement: (achievement: AchievementItem) => Promise<void>;
   deleteAchievement: (id: string) => Promise<void>;
@@ -525,10 +527,23 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const upsertNotice = useCallback(
     async (notice: NoticeItem) => {
-      const exists = data.notices.some((n) => n.id === notice.id);
+      const cleanedBulletin = cleanBilingual(notice.bulletinText);
+      if (notice.pinned && !hasAnyText(cleanedBulletin)) {
+        showToast(
+          'Please enter a short bulletin sentence (English or Tamil) to pin this notice.',
+          'error'
+        );
+        return;
+      }
+
+      const normalizedNotice: NoticeItem = {
+        ...notice,
+        bulletinText: hasAnyText(cleanedBulletin) ? cleanedBulletin : undefined,
+      };
+      const exists = data.notices.some((n) => n.id === normalizedNotice.id);
       const notices = exists
-        ? data.notices.map((n) => (n.id === notice.id ? notice : n))
-        : [notice, ...data.notices];
+        ? data.notices.map((n) => (n.id === normalizedNotice.id ? normalizedNotice : n))
+        : [normalizedNotice, ...data.notices];
       await saveAndSync({ ...data, notices });
       showToast(exists ? 'Notice updated.' : 'New notice published.');
     },
@@ -545,10 +560,41 @@ export const SchoolDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   );
 
   const togglePinNotice = useCallback(
-    async (id: string) => {
-      const notices = data.notices.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n));
+    async (id: string, bulletinText?: BilingualText) => {
+      const target = data.notices.find((n) => n.id === id);
+      if (!target) return;
+
+      const nextPinned = !target.pinned;
+      let nextBulletin = target.bulletinText;
+
+      if (nextPinned) {
+        const candidate = cleanBilingual(bulletinText ?? target.bulletinText);
+        if (!hasAnyText(candidate)) {
+          showToast(
+            'Please enter a short bulletin sentence (English or Tamil) before pinning.',
+            'error'
+          );
+          return;
+        }
+        nextBulletin = candidate;
+      }
+
+      const notices = data.notices.map((n) =>
+        n.id === id
+          ? {
+              ...n,
+              pinned: nextPinned,
+              bulletinText: nextBulletin,
+            }
+          : n
+      );
       await saveAndSync({ ...data, notices });
-      showToast('Notice pin status updated.');
+      showToast(
+        nextPinned
+          ? 'Notice pinned and added to top bulletins.'
+          : 'Notice unpinned and removed from top bulletins.',
+        nextPinned ? 'success' : 'info'
+      );
     },
     [data, saveAndSync, showToast]
   );

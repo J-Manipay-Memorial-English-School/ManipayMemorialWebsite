@@ -167,6 +167,15 @@ function AppShell() {
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
             onOpenSearch={() => setIsSearchOpen(true)}
+            onSelectBulletinNotice={(notice) => {
+              setActiveTab('notices');
+              setSelectedNotice(notice);
+              setDeepLinkItemId(null);
+              if (window.location.search) {
+                window.history.replaceState({}, '', '/');
+              }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
 
           <main className="flex-1">

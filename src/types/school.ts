@@ -84,6 +84,7 @@ export interface NoticeItem {
   title: BilingualText;
   summary: BilingualText;
   content: BilingualText;
+  bulletinText?: BilingualText;
   category: NoticeCategory;
   date: string;
   pinned: boolean;

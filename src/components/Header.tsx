@@ -2,23 +2,39 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Globe, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
-import { PublicTab } from '../types/school';
-import { pickText } from '../utils/schoolHelpers';
+import { NoticeItem, PublicTab } from '../types/school';
+import { hasAnyText, pickText } from '../utils/schoolHelpers';
 import { SchoolCrest } from './SchoolCrest';
 
 interface HeaderProps {
   activeTab: PublicTab;
   onSelectTab: (tab: PublicTab) => void;
   onOpenSearch: () => void;
+  onSelectBulletinNotice?: (notice: NoticeItem) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   activeTab,
   onSelectTab,
   onOpenSearch,
+  onSelectBulletinNotice,
 }) => {
   const { data, language, toggleLanguage, themeMode, toggleThemeMode, strings } = useSchoolData();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const pinnedBulletins = data.notices
+    .filter((notice) => notice.pinned)
+    .map((notice) => {
+      const text = hasAnyText(notice.bulletinText)
+        ? pickText(notice.bulletinText, language)
+        : pickText(notice.title, language) || pickText(notice.summary, language);
+      return {
+        id: notice.id,
+        text: text.trim(),
+        notice,
+      };
+    })
+    .filter((item) => item.text.length > 0);
 
   const navItems: { id: PublicTab; label: string }[] = [
     { id: 'home', label: strings.nav.home },
@@ -40,8 +56,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      {/* Live Announcement Ticker */}
-      {data.tickerAnnouncements.length > 0 && (
+      {/* Live Pinned-Notices Bulletin Ticker */}
+      {pinnedBulletins.length > 0 && (
         <div
           className="w-full text-white text-xs sm:text-[13px] py-2 border-b border-white/15 overflow-hidden"
           style={{ backgroundColor: 'var(--brand-primary)' }}
@@ -52,17 +68,31 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             <div className="flex-1 overflow-hidden">
               <div className="animate-marquee">
-                {[...data.tickerAnnouncements, ...data.tickerAnnouncements].map((item, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center whitespace-nowrap mr-12 text-white/95"
-                  >
-                    <span>{pickText(item, language)}</span>
-                    <span className="ml-12 opacity-40" aria-hidden="true">
-                      ·
+                {[...pinnedBulletins, ...pinnedBulletins].map((item, idx) =>
+                  onSelectBulletinNotice ? (
+                    <button
+                      key={`${item.id}-${idx}`}
+                      type="button"
+                      onClick={() => onSelectBulletinNotice(item.notice)}
+                      className="inline-flex items-center whitespace-nowrap mr-12 text-white/95 hover:text-white hover:underline underline-offset-4 cursor-pointer focus-visible:outline-none"
+                    >
+                      <span>{item.text}</span>
+                      <span className="ml-12 opacity-40" aria-hidden="true">
+                        ·
+                      </span>
+                    </button>
+                  ) : (
+                    <span
+                      key={`${item.id}-${idx}`}
+                      className="inline-flex items-center whitespace-nowrap mr-12 text-white/95"
+                    >
+                      <span>{item.text}</span>
+                      <span className="ml-12 opacity-40" aria-hidden="true">
+                        ·
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  )
+                )}
               </div>
             </div>
           </div>

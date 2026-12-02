@@ -3,11 +3,11 @@ import { SchoolData } from '../types/school';
 export const DEFAULT_SCHOOL_DATA: SchoolData = {
   schoolName: {
     en: 'J/Manipay Memorial English School',
-    ta: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை',
+    ta: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை',
   },
   shortName: {
     en: 'J/Manipay Memorial',
-    ta: 'யா/மானிப்பாய் மெமோறியல்',
+    ta: 'யா/மானிப்பாய் மெமோரியல்',
   },
   schoolLogoUrl: '/src/assets/images/school_crest_logo_1794895909249.jpg',
   headerTickerLabel: {
@@ -31,7 +31,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
   hero: {
     eyebrow: {
       en: 'Memorial Lane, Manipay, Jaffna · Est. 1924',
-      ta: 'மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் · ஸ்தாபிக்கப்பட்டது 1924',
+      ta: 'மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் · ஸ்தாபிக்கப்பட்டது 1924',
     },
     title: {
       en: 'Rooted in Heritage, Advancing in Knowledge',
@@ -83,12 +83,12 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
     },
     tenure: {
       en: 'Serving J/Manipay Memorial English School since 2021',
-      ta: '2021 முதல் யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் அதிபர்',
+      ta: '2021 முதல் யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் அதிபர்',
     },
     photoUrl: '/src/assets/images/principal_portrait_1794888812538.jpg',
     summaryMessage: {
       en: 'At J/Manipay Memorial English School, every child walks into a living tradition of inquiry, discipline, and mutual respect. Our mission is to pair timeless Jaffna educational values with modern scientific, commercial, and technological readiness.',
-      ta: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையில் ஒவ்வொரு மாணவரும் தேடல், ஒழுக்கம் மற்றும் பரஸ்பர மரியாதை நிறைந்த கல்விப் பாரம்பரியத்திற்குள் அடியெடுத்து வைக்கின்றனர். யாழ்ப்பாணத்தின் உயரிய கல்வி விழுமியங்களை நவீன விஞ்ஞான, வணிக மற்றும் தொழில்நுட்பத் திறன்களுடன் இணைப்பதே எமது இலக்காகும்.',
+      ta: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையில் ஒவ்வொரு மாணவரும் தேடல், ஒழுக்கம் மற்றும் பரஸ்பர மரியாதை நிறைந்த கல்விப் பாரம்பரியத்திற்குள் அடியெடுத்து வைக்கின்றனர். யாழ்ப்பாணத்தின் உயரிய கல்வி விழுமியங்களை நவீன விஞ்ஞான, வணிக மற்றும் தொழில்நுட்பத் திறன்களுடன் இணைப்பதே எமது இலக்காகும்.',
     },
     fullMessage: {
       en: 'As a 1C provincial institution at the heart of Manipay delivering education in Tamil medium, we take pride in nurturing confident, thoughtful learners from Grade 1 through GCE Advanced Level.\n\nWhether in our newly upgraded Engineering & Bio-Systems Technology laboratories, our Commerce analytics seminars, or our Humanities debating societies, our dedicated academic staff walks closely beside each student. Together with parents, alumni, and the wider Manipay community, we remain steadfast in shaping graduates who excel in national examinations and serve society with integrity.',
@@ -103,7 +103,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
     },
     history: {
       en: 'Established in 1924 along Memorial Lane in Manipay, J/Manipay Memorial English School was founded by visionary local educators and community benefactors to deliver rigorous education rooted in Northern Sri Lankan heritage. Over a century of growth, the school expanded from a modest limestone pavilion into a recognized 1C Tamil-medium provincial institution serving generations of scholars, engineers, educators, and public servants across Jaffna and beyond.',
-      ta: '1924 ஆம் ஆண்டில் மானிப்பாய் மெமோறியல் லேன் வீதியில் ஊரின் தொலைநோக்குள்ள கல்வியியலாளர்களாலும் நலன்விரும்பிகளாலும் யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை ஸ்தாபிக்கப்பட்டது. ஒரு சிறிய சுண்ணாம்புக் கட்டடத்தில் ஆரம்பமான இப்பாடசாலை, ஒரு நூற்றாண்டு கால வளர்ச்சியில் யாழ்ப்பாணத்திற்கும் நாட்டிற்கும் பல அறிஞர்கள், பொறியியலாளர்கள், ஆசிரியர்கள் மற்றும் சமூகத் தலைவர்களை வழங்கிய தமிழ் மொழி மூல 1C மாகாணப் பாடசாலையாக உயர்ந்துள்ளது.',
+      ta: '1924 ஆம் ஆண்டில் மானிப்பாய் மெமோரியல் லேன் வீதியில் ஊரின் தொலைநோக்குள்ள கல்வியியலாளர்களாலும் நலன்விரும்பிகளாலும் யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை ஸ்தாபிக்கப்பட்டது. ஒரு சிறிய சுண்ணாம்புக் கட்டடத்தில் ஆரம்பமான இப்பாடசாலை, ஒரு நூற்றாண்டு கால வளர்ச்சியில் யாழ்ப்பாணத்திற்கும் நாட்டிற்கும் பல அறிஞர்கள், பொறியியலாளர்கள், ஆசிரியர்கள் மற்றும் சமூகத் தலைவர்களை வழங்கிய தமிழ் மொழி மூல 1C மாகாணப் பாடசாலையாக உயர்ந்துள்ளது.',
     },
     vision: {
       en: 'To be a beacon of holistic, Tamil-medium 1C education in the Jaffna Peninsula—empowering ethical, intellectually curious, and future-ready citizens.',
@@ -123,7 +123,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
     },
     anthemTitle: {
       en: 'Hail Memorial, Beacon of Manipay',
-      ta: 'வாழ்க மெமோறியல் மானிப்பாய் விளக்கே',
+      ta: 'வாழ்க மெமோரியல் மானிப்பாய் விளக்கே',
     },
     anthemVerses: {
       en: [
@@ -134,7 +134,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
       ta: [
         'பனை நிழல் சூழ்ந்த மானிப்பாய் மண்ணில்\nகாலைக் கதிர் ஒளி வீசிடும் பொன்னில்\nஅறிவின் திருக்கோயில் அமைந்திடக் கண்டோம்\nஅன்புடன் இங்கே பண்புடன் நின்றோம்.',
         'கலைகளும் வணிகமும் தொழில்நுட்பம் தழைக்க\nஉண்மையும் நேர்மையும் உள்ளத்தில் நிலைக்க\nஅறிவு, ஒழுக்கம், சேவையே தாரகம்\nஆற்றலால் உயர்வோம் நாட்டிற்கே ஆதாரம்.',
-        'வழிகாட்டும் ஆசான் வாழ்க நீடூழி\nவளர்வித்த சான்றோர் புகழ் என்றும் வாழி\nவாழ்க எங்கள் மெமோறியல் தாயே\nவையகம் போற்றும் கல்வி கலங்கரையே.',
+        'வழிகாட்டும் ஆசான் வாழ்க நீடூழி\nவளர்வித்த சான்றோர் புகழ் என்றும் வாழி\nவாழ்க எங்கள் மெமோரியல் தாயே\nவையகம் போற்றும் கல்வி கலங்கரையே.',
       ],
     },
   },
@@ -339,6 +339,10 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
         en: 'The Third Term Examinations for Grades 6–11 and Grade 12–13 (Arts, Commerce & Technology) will be held from November 24 to December 8, 2026.\n\nStudents must report to their assigned examination halls by 7:45 AM in full school uniform with their student identity card. Practical assessments for GCE A/L Engineering Technology and Bio-Systems Technology will take place in the Technology Wing following written papers. Detailed subject-by-subject timetables are displayed at the Main Notice Pavilion and distributed via class teachers.',
         ta: 'தரம் 6–11 மற்றும் தரம் 12–13 (கலை, வணிகம் மற்றும் தொழில்நுட்பம்) ஆகிய பிரிவுகளுக்கான மூன்றாம் தவணைப் பரீட்சைகள் 2026 நவம்பர் 24 முதல் டிசம்பர் 8 வரை நடைபெறும்.\n\nமாணவர்கள் அனைவரும் காலை 7.45 மணிக்குள் முழுப் பாடசாலை சீருடையுடனும் மாணவர் அடையாள அட்டையுடனும் ஒதுக்கப்பட்ட பரீட்சை மண்டபங்களுக்குச் சமூகமளிக்க வேண்டும். க.பொ.த. உயர்தர பொறியியல் மற்றும் உயிர்முறைமைத் தொழில்நுட்ப செய்முறை மதிப்பீடுகள் எழுத்துப் பரீட்சைகளைத் தொடர்ந்து தொழில்நுட்பப் பிரிவில் நடைபெறும்.',
       },
+      bulletinText: {
+        en: '2026 Third Term Examinations (Grades 6–13) run Nov 24 – Dec 8; students report by 7:45 AM.',
+        ta: '2026 மூன்றாம் தவணைப் பரீட்சைகள் (தரம் 6–13) நவ. 24 – டிச. 8 வரை; காலை 7.45 மணிக்குள் சமூகமளிக்கவும்.',
+      },
       category: 'Exams',
       date: '2026-11-12',
       pinned: true,
@@ -357,6 +361,10 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
       content: {
         en: 'Parents residing within the Manipay feeder area are informed that applications for 2027 Grade 1 entry are currently under review in accordance with Ministry of Education Circular No. 2026/04.\n\nShortlisted applicants are kindly requested to bring original Birth Certificates, Grama Niladhari residency confirmations, and immunization records to the Principal’s Secretariat on their designated morning slot between 9:00 AM and 12:30 PM.',
         ta: 'மானிப்பாய் பாடசாலை வலயத்திற்குள் வசிக்கும் பெற்றோர்கள் கவனத்திற்கு: 2027 ஆம் ஆண்டு தரம் 1 மாணவர் அனுமதிக்கான விண்ணப்பங்கள் கல்வி அமைச்சின் 2026/04 ஆம் இலக்கச் சுற்றறிக்கைக்கு அமைவாகப் பரிசீலிக்கப்படுகின்றன.\n\nஅழைப்பு விடுக்கப்பட்ட பெற்றோர்கள் மூலப் பிறப்புச் சான்றிதழ், கிராம சேவகர் வதிவிட உறுதிப்படுத்தல் மற்றும் தடுப்பூசிப் பதிவு அட்டைகளுடன் காலை 9.00 மணி முதல் நண்பகல் 12.30 மணி வரை அதிபர் செயலகத்திற்குச் சமூகமளிக்கவும்.',
+      },
+      bulletinText: {
+        en: '2027 Grade 1 Admissions: Shortlisted parents verify documents at Principal’s Secretariat (9:00 AM – 12:30 PM).',
+        ta: '2027 தரம் 1 மாணவர் அனுமதி: அழைக்கப்பட்ட பெற்றோர்கள் காலை 9.00 – நண்பகல் 12.30 வரை ஆவணங்களைச் சமர்ப்பிக்கவும்.',
       },
       category: 'Circulars',
       date: '2026-11-08',
@@ -494,7 +502,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
       url: '/src/assets/images/hero_school_campus_1794888811093.jpg',
       caption: {
         en: 'Morning assembly walk beneath the heritage colonnades and palmyra courtyard at Memorial Lane.',
-        ta: 'மெமோறியல் லேன் வளாகத்தின் பாரம்பரியத் தூண்களும் பனை மர முற்றமும்.',
+        ta: 'மெமோரியல் லேன் வளாகத்தின் பாரம்பரியத் தூண்களும் பனை மர முற்றமும்.',
       },
       category: 'Campus',
       date: '2026-09-14',
@@ -564,7 +572,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
       url: '/src/assets/images/glimpse_school_gate_1794893323233.jpg',
       caption: {
         en: 'The limestone-pillared main entrance archway along Memorial Lane, Manipay.',
-        ta: 'மானிப்பாய் மெமோறியல் லேன் வீதியில் அமைந்துள்ள பாரம்பரியச் சுண்ணாம்புத் தூண் நுழைவாயில்.',
+        ta: 'மானிப்பாய் மெமோரியல் லேன் வீதியில் அமைந்துள்ள பாரம்பரியச் சுண்ணாம்புத் தூண் நுழைவாயில்.',
       },
       date: '2026-09-28',
     },
@@ -1007,11 +1015,11 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
     },
     subtitle: {
       en: 'Reach the school office at Memorial Lane, Manipay for admissions, alumni inquiries, and official correspondence.',
-      ta: 'மாணவர் அனுமதி, பழைய மாணவர் தொடர்புகள் மற்றும் அலுவலகத் தகவல்களுக்கு மானிப்பாய் மெமோறியல் லேன் பாடசாலையைத் தொடர்பு கொள்ளவும்.',
+      ta: 'மாணவர் அனுமதி, பழைய மாணவர் தொடர்புகள் மற்றும் அலுவலகத் தகவல்களுக்கு மானிப்பாய் மெமோரியல் லேன் பாடசாலையைத் தொடர்பு கொள்ளவும்.',
     },
     address: {
       en: 'Memorial Lane, Manipay, Jaffna 40000, Sri Lanka',
-      ta: 'மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை',
+      ta: 'மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை',
     },
     phone: '+94 21 225 5412',
     email: 'office@manipaymemorial.sch.lk',
@@ -1027,7 +1035,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
       'https://maps.google.com/maps?q=Manipay,+Jaffna,+Sri+Lanka&t=&z=15&ie=UTF8&iwloc=&output=embed',
     mapTitle: {
       en: 'J/Manipay Memorial English School Map — Manipay, Jaffna',
-      ta: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை வரைபடம் — மானிப்பாய், யாழ்ப்பாணம்',
+      ta: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை வரைபடம் — மானிப்பாய், யாழ்ப்பாணம்',
     },
     items: [
       {
@@ -1039,7 +1047,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
         },
         value: {
           en: 'Memorial Lane, Manipay, Jaffna 40000, Sri Lanka',
-          ta: 'மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை',
+          ta: 'மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை',
         },
       },
       {
@@ -1122,7 +1130,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
             id: 'fi-addr',
             label: {
               en: 'Memorial Lane, Manipay, Jaffna 40000, Sri Lanka',
-              ta: 'மெமோறியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை',
+              ta: 'மெமோரியல் லேன், மானிப்பாய், யாழ்ப்பாணம் 40000, இலங்கை',
             },
             linkType: 'text',
           },
@@ -1157,7 +1165,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolData = {
     ],
     copyrightText: {
       en: 'J/Manipay Memorial English School. All rights reserved.',
-      ta: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+      ta: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
     },
     showYearPrefix: true,
     adminPortalLabel: {
