@@ -5,6 +5,7 @@ import { useSchoolData } from '../context/SchoolDataContext';
 import { AchievementCategory, AchievementItem } from '../types/school';
 import { pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
+import { MasonryGrid } from './MasonryGrid';
 import { SafeImage } from './SafeImage';
 
 type AchievementFilter = 'All' | AchievementCategory;
@@ -120,8 +121,23 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
           </div>
         </div>
 
-        <div className="columns-1 md:columns-2 gap-6">
-          {filtered.map((item, idx) => {
+        <MasonryGrid
+          items={filtered}
+          getKey={(item) => item.id}
+          maxColumns={2}
+          gapClassName="gap-6"
+          columnGapClassName="gap-6"
+          estimateHeight={(item) => {
+            const titleLen = pickText(item.title, language).length;
+            const descLen = pickText(item.description, language).length;
+            const recLen = pickText(item.recipient, language).length;
+            return (
+              (item.photoUrl ? 220 : 0) +
+              160 +
+              Math.ceil((titleLen + descLen + recLen) * 0.45)
+            );
+          }}
+          renderItem={(item, idx) => {
             const Icon = getIcon(item.category);
             const titleText = pickText(item.title, language);
             const distinctionText = pickText(item.distinction, language);
@@ -129,92 +145,87 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
             const recipientText = pickText(item.recipient, language);
 
             return (
-              <div
-                key={item.id}
-                className="break-inside-avoid mb-6 inline-block w-full align-top"
+              <motion.article
+                id={`share-achievements-${item.id}`}
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-30px' }}
+                transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.14) }}
+                className={`rounded-xl border bg-white dark:bg-stone-900 overflow-hidden flex flex-col transition-shadow ${
+                  activeHighlightId === item.id
+                    ? 'border-[var(--brand-primary)] dark:border-[var(--brand-accent)] ring-2 ring-[var(--brand-primary)]/40 dark:ring-[var(--brand-accent)]/40'
+                    : 'border-stone-200 dark:border-stone-800'
+                }`}
               >
-                <motion.article
-                  id={`share-achievements-${item.id}`}
-                  initial={{ opacity: 0, y: 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-30px' }}
-                  transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.14) }}
-                  className={`rounded-xl border bg-white dark:bg-stone-900 overflow-hidden flex flex-col transition-shadow ${
-                    activeHighlightId === item.id
-                      ? 'border-[var(--brand-primary)] dark:border-[var(--brand-accent)] ring-2 ring-[var(--brand-primary)]/40 dark:ring-[var(--brand-accent)]/40'
-                      : 'border-stone-200 dark:border-stone-800'
-                  }`}
-                >
-                  {item.photoUrl && (
-                    <div className="aspect-[16/9] w-full bg-stone-100 dark:bg-stone-800 overflow-hidden border-b border-stone-200 dark:border-stone-800">
-                      <SafeImage
-                        src={item.photoUrl}
-                        alt={titleText}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
-
-                  <div className="p-5 sm:p-7 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="text-xs text-stone-500 dark:text-stone-400 flex flex-wrap items-center gap-2 min-w-0">
-                          <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
-                            {strings.achievements.categories[item.category]}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono-num">{item.year}</span>
-                          {distinctionText && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="break-words">{distinctionText}</span>
-                            </>
-                          )}
-                        </div>
-                        <div
-                          className="p-2 rounded-lg text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0"
-                          style={{ backgroundColor: 'var(--brand-primary-soft)' }}
-                        >
-                          <Icon className="w-4 h-4" aria-hidden="true" />
-                        </div>
-                      </div>
-
-                      <h3 className="font-display text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 break-words">
-                        {titleText}
-                      </h3>
-
-                      <FormattedText
-                        text={descriptionText}
-                        className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5 break-words"
-                      />
-                    </div>
-
-                    <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
-                      {recipientText ? (
-                        <div className="flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-200 min-w-0 flex-1">
-                          <Medal className="w-4 h-4 text-[var(--brand-accent)] shrink-0" aria-hidden="true" />
-                          <span className="break-words">{recipientText}</span>
-                        </div>
-                      ) : (
-                        <span />
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => void handleShareAchievement(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 ml-auto"
-                        aria-label={`${strings.common.share}: ${titleText}`}
-                      >
-                        <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{strings.common.share}</span>
-                      </button>
-                    </div>
+                {item.photoUrl && (
+                  <div className="aspect-[16/9] w-full bg-stone-100 dark:bg-stone-800 overflow-hidden border-b border-stone-200 dark:border-stone-800">
+                    <SafeImage
+                      src={item.photoUrl}
+                      alt={titleText}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                </motion.article>
-              </div>
+                )}
+
+                <div className="p-5 sm:p-7 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div className="text-xs text-stone-500 dark:text-stone-400 flex flex-wrap items-center gap-2 min-w-0">
+                        <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
+                          {strings.achievements.categories[item.category]}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-num">{item.year}</span>
+                        {distinctionText && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="break-words">{distinctionText}</span>
+                          </>
+                        )}
+                      </div>
+                      <div
+                        className="p-2 rounded-lg text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0"
+                        style={{ backgroundColor: 'var(--brand-primary-soft)' }}
+                      >
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                    </div>
+
+                    <h3 className="font-display text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 break-words">
+                      {titleText}
+                    </h3>
+
+                    <FormattedText
+                      text={descriptionText}
+                      className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5 break-words"
+                    />
+                  </div>
+
+                  <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                    {recipientText ? (
+                      <div className="flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-200 min-w-0 flex-1">
+                        <Medal className="w-4 h-4 text-[var(--brand-accent)] shrink-0" aria-hidden="true" />
+                        <span className="break-words">{recipientText}</span>
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => void handleShareAchievement(item)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 ml-auto"
+                      aria-label={`${strings.common.share}: ${titleText}`}
+                    >
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{strings.common.share}</span>
+                    </button>
+                  </div>
+                </div>
+              </motion.article>
             );
-          })}
-        </div>
+          }}
+        />
       </div>
     </section>
   );

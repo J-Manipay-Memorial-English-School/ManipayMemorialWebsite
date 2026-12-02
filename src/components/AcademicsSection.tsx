@@ -5,6 +5,7 @@ import { useSchoolData } from '../context/SchoolDataContext';
 import { pickSubjectList, pickText } from '../utils/schoolHelpers';
 import { AcademicProgramIcon } from './AcademicProgramIcon';
 import { FormattedText } from './FormattedText';
+import { MasonryGrid } from './MasonryGrid';
 
 export const AcademicsSection: React.FC = () => {
   const { data, language, strings } = useSchoolData();
@@ -99,8 +100,24 @@ export const AcademicsSection: React.FC = () => {
             No academic pathways are currently assigned to this category.
           </div>
         ) : (
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-6">
-            {filteredPrograms.map((program, idx) => {
+          <MasonryGrid
+            items={filteredPrograms}
+            getKey={(program) => program.id}
+            maxColumns={3}
+            gapClassName="gap-6"
+            columnGapClassName="gap-6"
+            estimateHeight={(program) => {
+              const titleLen = pickText(program.title, language).length;
+              const gradesLen = pickText(program.grades, language).length;
+              const overviewLen = pickText(program.overview, language).length;
+              const subjectsCount = pickSubjectList(program.subjects, language).length;
+              return (
+                180 +
+                Math.ceil((titleLen + gradesLen + overviewLen) * 0.45) +
+                subjectsCount * 32
+              );
+            }}
+            renderItem={(program, idx) => {
               const titleText = pickText(program.title, language);
               const gradesText = pickText(program.grades, language);
               const overviewText = pickText(program.overview, language);
@@ -117,80 +134,75 @@ export const AcademicsSection: React.FC = () => {
                 .join(' · ');
 
               return (
-                <div
-                  key={program.id}
-                  className="break-inside-avoid mb-6 inline-block w-full align-top"
+                <motion.article
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.15) }}
+                  className="flex flex-col rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 sm:p-7 hover:-translate-y-0.5 transition-transform duration-200"
                 >
-                  <motion.article
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.15) }}
-                    className="flex flex-col rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 sm:p-7 hover:-translate-y-0.5 transition-transform duration-200"
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <span className="font-mono-num text-xs font-semibold tracking-wider text-stone-500 dark:text-stone-400 min-w-0 break-words">
-                        {badgeMeta}
-                      </span>
-                      <div
-                        className="p-2 rounded-lg text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0"
-                        style={{ backgroundColor: 'var(--brand-primary-soft)' }}
-                      >
-                        <AcademicProgramIcon
-                          iconKey={program.iconKey}
-                          iconImageUrl={program.iconImageUrl}
-                          streamCode={program.streamCode}
-                          alt={titleText}
-                          iconClassName="w-4 h-4"
-                          imageClassName="w-5 h-5 object-contain rounded"
-                        />
-                      </div>
-                    </div>
-
-                    <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-1.5 break-words">
-                      {titleText}
-                    </h3>
-                    {gradesText && (
-                      <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-4 break-words">
-                        {gradesText}
-                      </p>
-                    )}
-
-                    {overviewText && (
-                      <FormattedText
-                        text={overviewText}
-                        className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5 break-words"
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="font-mono-num text-xs font-semibold tracking-wider text-stone-500 dark:text-stone-400 min-w-0 break-words">
+                      {badgeMeta}
+                    </span>
+                    <div
+                      className="p-2 rounded-lg text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0"
+                      style={{ backgroundColor: 'var(--brand-primary-soft)' }}
+                    >
+                      <AcademicProgramIcon
+                        iconKey={program.iconKey}
+                        iconImageUrl={program.iconImageUrl}
+                        streamCode={program.streamCode}
+                        alt={titleText}
+                        iconClassName="w-4 h-4"
+                        imageClassName="w-5 h-5 object-contain rounded"
                       />
-                    )}
+                    </div>
+                  </div>
 
-                    {subjectItems.length > 0 && (
-                      <div className="pt-4 border-t border-stone-100 dark:border-stone-800">
-                        {subjectsHeadingText && (
-                          <h4 className="text-xs uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400 mb-3">
-                            {subjectsHeadingText}
-                          </h4>
-                        )}
-                        <ul className="space-y-2">
-                          {subjectItems.map((sub, i) => (
-                            <li
-                              key={i}
-                              className="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200 break-words"
-                            >
-                              <Check
-                                className="w-4 h-4 shrink-0 mt-0.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
-                                aria-hidden="true"
-                              />
-                              <span className="min-w-0">{sub}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </motion.article>
-                </div>
+                  <h3 className="font-display text-xl font-semibold text-stone-900 dark:text-stone-50 mb-1.5 break-words">
+                    {titleText}
+                  </h3>
+                  {gradesText && (
+                    <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-4 break-words">
+                      {gradesText}
+                    </p>
+                  )}
+
+                  {overviewText && (
+                    <FormattedText
+                      text={overviewText}
+                      className="space-y-2.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-5 break-words"
+                    />
+                  )}
+
+                  {subjectItems.length > 0 && (
+                    <div className="pt-4 border-t border-stone-100 dark:border-stone-800">
+                      {subjectsHeadingText && (
+                        <h4 className="text-xs uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400 mb-3">
+                          {subjectsHeadingText}
+                        </h4>
+                      )}
+                      <ul className="space-y-2">
+                        {subjectItems.map((sub, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200 break-words"
+                          >
+                            <Check
+                              className="w-4 h-4 shrink-0 mt-0.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)]"
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0">{sub}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </motion.article>
               );
-            })}
-          </div>
+            }}
+          />
         )}
       </div>
     </section>

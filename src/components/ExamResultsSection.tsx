@@ -5,6 +5,7 @@ import { useSchoolData } from '../context/SchoolDataContext';
 import { ExamCategory } from '../types/school';
 import { pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
+import { MasonryGrid } from './MasonryGrid';
 import { ProfileAvatar } from './ProfileAvatar';
 import { SafeImage } from './SafeImage';
 
@@ -227,38 +228,43 @@ export const ExamResultsSection: React.FC<ExamResultsSectionProps> = ({
                           <span>{strings.examResults.topPerformersHeading}</span>
                         </div>
 
-                        <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
-                          {result.topPerformers.map((performer) => {
+                        <MasonryGrid
+                          items={result.topPerformers}
+                          getKey={(performer) => performer.id}
+                          maxColumns={3}
+                          gapClassName="gap-4"
+                          columnGapClassName="gap-4"
+                          estimateHeight={(performer) => {
+                            const nameLen = pickText(performer.name, language).length;
+                            const achLen = pickText(performer.achievement, language).length;
+                            return 88 + Math.ceil((nameLen + achLen) * 0.45);
+                          }}
+                          renderItem={(performer) => {
                             const performerName = pickText(performer.name, language);
                             const performerAchievement = pickText(performer.achievement, language);
                             return (
-                              <div
-                                key={performer.id}
-                                className="break-inside-avoid mb-4 inline-block w-full align-top"
-                              >
-                                <div className="flex items-center gap-3.5 p-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950">
-                                  <div className="w-12 h-12 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
-                                    <ProfileAvatar
-                                      photoUrl={performer.photoUrl}
-                                      defaultAvatar={performer.defaultAvatar}
-                                      name={performerName}
-                                      iconSizeClass="w-6 h-6"
-                                    />
-                                  </div>
+                              <div className="flex items-center gap-3.5 p-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950">
+                                <div className="w-12 h-12 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 shrink-0">
+                                  <ProfileAvatar
+                                    photoUrl={performer.photoUrl}
+                                    defaultAvatar={performer.defaultAvatar}
+                                    name={performerName}
+                                    iconSizeClass="w-6 h-6"
+                                  />
+                                </div>
 
-                                  <div className="min-w-0 flex-1">
-                                    <h4 className="font-semibold text-sm text-stone-900 dark:text-stone-100 break-words">
-                                      {performerName}
-                                    </h4>
-                                    <p className="text-xs font-medium text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mt-0.5 leading-snug break-words">
-                                      {performerAchievement}
-                                    </p>
-                                  </div>
+                                <div className="min-w-0 flex-1">
+                                  <h4 className="font-semibold text-sm text-stone-900 dark:text-stone-100 break-words">
+                                    {performerName}
+                                  </h4>
+                                  <p className="text-xs font-medium text-[var(--brand-primary)] dark:text-[var(--brand-accent)] mt-0.5 leading-snug break-words">
+                                    {performerAchievement}
+                                  </p>
                                 </div>
                               </div>
                             );
-                          })}
-                        </div>
+                          }}
+                        />
                       </div>
                     )}
 
