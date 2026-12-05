@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { PublicTab } from '../types/school';
-import { pickText } from '../utils/schoolHelpers';
+import { pickText, resolveFreshAssetUrl } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 import { SafeImage } from './SafeImage';
 import { SchoolCrest } from './SchoolCrest';
@@ -88,15 +88,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab }) => {
   const { data, language, strings } = useSchoolData();
   const [brightness, setBrightness] = useState<ImageBrightness>('medium');
 
+  const resolvedBannerUrl = resolveFreshAssetUrl(data.hero.bannerUrl, data.updatedAt);
+
   useEffect(() => {
     let active = true;
-    detectLowerRegionBrightness(data.hero.bannerUrl).then((tone) => {
+    detectLowerRegionBrightness(resolvedBannerUrl).then((tone) => {
       if (active) setBrightness(tone);
     });
     return () => {
       active = false;
     };
-  }, [data.hero.bannerUrl]);
+  }, [resolvedBannerUrl]);
 
   const scrimBackground =
     brightness === 'bright'
@@ -118,7 +120,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab }) => {
       {/* Campus Banner Photography */}
       <div className="absolute inset-0">
         <SafeImage
-          src={data.hero.bannerUrl}
+          src={resolvedBannerUrl}
           alt={pickText(data.schoolName, language)}
           className="w-full h-full object-cover object-center transition-opacity duration-300"
         />

@@ -326,4 +326,49 @@ export async function sharePortalItem(params: {
   }
 }
 
+/**
+ * Ensures dynamically uploaded/external image URLs bypass stale browser caches on reload
+ * while leaving inline data:/blob: URLs, signed URLs, and bundled /src/assets files untouched.
+ */
+export function resolveFreshAssetUrl(
+  rawUrl: string | undefined,
+  cacheVersion?: string | number
+): string {
+  const value = rawUrl ? rawUrl.trim() : '';
+  if (!value) return '';
+  if (
+    value.startsWith('data:') ||
+    value.startsWith('blob:') ||
+    value.startsWith('/src/assets/') ||
+    value.startsWith('/assets/')
+  ) {
+    return value;
+  }
+
+  const version = cacheVersion ? String(cacheVersion).trim() : '';
+  if (!version) return value;
+
+  if (
+    value.includes('X-Amz-Signature=') ||
+    value.includes('Signature=') ||
+    value.includes('GoogleAccessId=')
+  ) {
+    return value;
+  }
+
+  try {
+    const base = typeof window !== 'undefined' ? window.location.origin : 'https://localhost';
+    const parsed = new URL(value, base);
+    parsed.searchParams.set('_v', version);
+    if (value.startsWith('/')) {
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+    return parsed.toString();
+  } catch {
+    const sep = value.includes('?') ? '&' : '?';
+    return `${value}${sep}_v=${encodeURIComponent(version)}`;
+  }
+}
+
+
 

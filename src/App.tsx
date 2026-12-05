@@ -18,6 +18,7 @@ import { MottoSpotlight } from './components/MottoSpotlight';
 import { NoticesSection } from './components/NoticesSection';
 import { PrincipalDesk } from './components/PrincipalDesk';
 import { SmartSystemsSection } from './components/SmartSystemsSection';
+import { SplashScreen } from './components/SplashScreen';
 import { StaffSection } from './components/StaffSection';
 import { StatsBar } from './components/StatsBar';
 import { ToastContainer } from './components/ToastContainer';
@@ -63,6 +64,13 @@ function AppShell() {
   });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
+  const [splashDone, setSplashDone] = useState<boolean>(() => {
+    return window.location.pathname.replace(/\/+$/, '') === '/admin';
+  });
+
+  const handleSplashComplete = useCallback(() => {
+    setSplashDone(true);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -141,7 +149,7 @@ function AppShell() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  if (isLoading) {
+  if (isAdminRoute && isLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 px-4">
         <div className="flex flex-col items-center gap-3 text-center">
@@ -150,19 +158,28 @@ function AppShell() {
             aria-hidden="true"
           />
           <p className="text-sm font-medium text-stone-600 dark:text-stone-300">
-            {language === 'ta' ? 'தகவல்கள் ஏற்றப்படுகின்றன...' : 'Loading latest school portal...'}
+            {language === 'ta' ? 'தகவல்கள் ஏற்றப்படுகின்றன...' : 'Loading Admin Portal...'}
           </p>
         </div>
       </div>
     );
   }
 
+  const showSplash = !isAdminRoute && !splashDone;
+
   return (
     <>
-      {isAdminRoute ? (
-        <AdminPortal onBackToSite={navigateToPublic} />
-      ) : (
-        <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
+      {!showSplash && (
+        <motion.div
+          key="portal-main"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {isAdminRoute ? (
+            <AdminPortal onBackToSite={navigateToPublic} />
+          ) : (
+            <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
           <Header
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
@@ -329,8 +346,21 @@ function AppShell() {
               setSelectedNotice(notice);
             }}
           />
-        </div>
+            </div>
+          )}
+        </motion.div>
       )}
+
+      <AnimatePresence>
+        {showSplash && (
+          <SplashScreen
+            key="portal-splash"
+            isDataReady={!isLoading}
+            onComplete={handleSplashComplete}
+          />
+        )}
+      </AnimatePresence>
+
       <ToastContainer />
     </>
   );

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { DEFAULT_SCHOOL_DATA } from '../data/defaultSchoolData';
-import { pickText } from '../utils/schoolHelpers';
+import { pickText, resolveFreshAssetUrl } from '../utils/schoolHelpers';
 
 interface SchoolCrestProps {
   className?: string;
@@ -14,8 +14,11 @@ export const SchoolCrest: React.FC<SchoolCrestProps> = ({
   srcOverride,
 }) => {
   const { data, language } = useSchoolData();
-  const targetSrc =
+  const rawTarget =
     (srcOverride ?? data.schoolLogoUrl)?.trim() || DEFAULT_SCHOOL_DATA.schoolLogoUrl;
+  const targetSrc = srcOverride
+    ? rawTarget
+    : resolveFreshAssetUrl(rawTarget, data.updatedAt);
   const [imgSrc, setImgSrc] = useState(targetSrc);
   const [failed, setFailed] = useState(false);
 
@@ -32,6 +35,8 @@ export const SchoolCrest: React.FC<SchoolCrestProps> = ({
         <img
           src={imgSrc}
           alt={`${pickText(data.schoolName, language)} Crest`}
+          referrerPolicy="no-referrer"
+          decoding="async"
           onError={() => {
             if (imgSrc !== DEFAULT_SCHOOL_DATA.schoolLogoUrl) {
               setImgSrc(DEFAULT_SCHOOL_DATA.schoolLogoUrl);
