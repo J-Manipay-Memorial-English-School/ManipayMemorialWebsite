@@ -120,12 +120,12 @@ const DEFAULT_BANNER_PATH = '/src/assets/images/hero_school_campus_1794888811093
 
 const DEFAULT_SCHOOL_NAME: Record<OgLanguage, string> = {
   en: 'J/Manipay Memorial English School',
-  ta: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை',
+  ta: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை',
 };
 
 const DEFAULT_DESCRIPTION: Record<OgLanguage, string> = {
   en: 'Official bilingual (Tamil & English) academic portal for J/Manipay Memorial English School — 1C Provincial School (Medium of Instruction: Tamil), Memorial Lane, Manipay, Jaffna.',
-  ta: 'யாழ்ப்பாணம் மானிப்பாயில் அமைந்துள்ள 1C மாகாணப் பாடசாலையான யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் உத்தியோகபூர்வ தமிழ் & ஆங்கில இணையத்தளம்.',
+  ta: 'யாழ்ப்பாணம் மானிப்பாயில் அமைந்துள்ள 1C மாகாணப் பாடசாலையான யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் உத்தியோகபூர்வ தமிழ் & ஆங்கில இணையத்தளம்.',
 };
 
 const TAB_TITLES: Record<OgPublicTab, Record<OgLanguage, string>> = {
