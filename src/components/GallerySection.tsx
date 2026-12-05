@@ -5,6 +5,7 @@ import { useSchoolData } from '../context/SchoolDataContext';
 import { GalleryCategory, GalleryPhoto } from '../types/school';
 import { hasAnyText, pickText, sharePortalItem } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
+import { MasonryGrid } from './MasonryGrid';
 import { SafeImage } from './SafeImage';
 
 type GalleryFilter = 'All' | GalleryCategory;
@@ -150,118 +151,129 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAlbums.map((album, idx) => {
-            const captionText = pickText(album.caption, language);
-            const descriptionText = hasAnyText(album.description)
-              ? pickText(album.description, language)
-              : '';
-            const uniquePhotos = Array.from(
-              new Set(
-                (album.photos && album.photos.length > 0
-                  ? album.photos.map((u) => u?.trim()).filter(Boolean)
-                  : [album.url]
-                ).filter(Boolean)
-              )
-            );
-            const totalCount = uniquePhotos.length > 0 ? uniquePhotos.length : 1;
+        {filteredAlbums.length === 0 ? (
+          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
+            {strings.gallery.emptyState}
+          </div>
+        ) : (
+          <MasonryGrid
+            items={filteredAlbums}
+            getKey={(album) => album.id}
+            maxColumns={3}
+            gapClassName="gap-6"
+            columnGapClassName="gap-6"
+            estimateHeight={(album) => {
+              const captionLen = pickText(album.caption, language).length;
+              const descLen = hasAnyText(album.description)
+                ? pickText(album.description, language).length
+                : 0;
+              return 340 + Math.ceil((captionLen + descLen) * 0.55);
+            }}
+            renderItem={(album, idx) => {
+              const captionText = pickText(album.caption, language);
+              const descriptionText = hasAnyText(album.description)
+                ? pickText(album.description, language)
+                : '';
+              const uniquePhotos = Array.from(
+                new Set(
+                  (album.photos && album.photos.length > 0
+                    ? album.photos.map((u) => u?.trim()).filter(Boolean)
+                    : [album.url]
+                  ).filter(Boolean)
+                )
+              );
+              const totalCount = uniquePhotos.length > 0 ? uniquePhotos.length : 1;
 
-            return (
-              <motion.article
-                key={album.id}
-                id={`share-gallery-${album.id}`}
-                layout
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.35, delay: idx * 0.04 }}
-                className={`group rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col justify-between ${
-                  idx === 0 && filteredAlbums.length >= 4 ? 'sm:col-span-2 lg:col-span-2' : ''
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => openAlbum(album.id, album.url, album.photos)}
-                  className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              return (
+                <motion.article
+                  id={`share-gallery-${album.id}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.15) }}
+                  className="group rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col hover:-translate-y-0.5 transition-transform duration-200"
                 >
-                  <div
-                    className={`relative overflow-hidden bg-stone-200 dark:bg-stone-800 ${
-                      idx === 0 && filteredAlbums.length >= 4 ? 'aspect-[16/9]' : 'aspect-[4/3]'
-                    }`}
-                  >
-                    <SafeImage
-                      src={album.url}
-                      alt={captionText}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    {totalCount > 1 && (
-                      <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-950/75 text-white backdrop-blur-sm border border-white/15">
-                        <Images className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span className="font-mono-num">
-                          {totalCount} {strings.gallery.photosBadge}
-                        </span>
-                      </span>
-                    )}
-                    <div className="absolute inset-0 bg-stone-950/0 group-hover:bg-stone-950/25 transition-colors flex items-center justify-center">
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity p-3 rounded-full bg-white/90 text-stone-900 shadow-lg">
-                        <Expand className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </button>
-
-                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => openAlbum(album.id, album.url, album.photos)}
-                    className="text-left cursor-pointer"
+                    className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                   >
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
-                      <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
-                        {strings.gallery.categories[album.category] || album.category}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <time className="font-mono-num" dateTime={album.date}>
-                        {album.date}
-                      </time>
+                    <div className="relative aspect-[4/3] max-h-72 w-full overflow-hidden bg-stone-200 dark:bg-stone-800 border-b border-stone-200/70 dark:border-stone-800">
+                      <SafeImage
+                        src={album.url}
+                        alt={captionText}
+                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      />
                       {totalCount > 1 && (
-                        <>
-                          <span aria-hidden="true">·</span>
+                        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-950/75 text-white backdrop-blur-sm border border-white/15">
+                          <Images className="w-3.5 h-3.5" aria-hidden="true" />
                           <span className="font-mono-num">
                             {totalCount} {strings.gallery.photosBadge}
                           </span>
-                        </>
+                        </span>
                       )}
+                      <div className="absolute inset-0 bg-stone-950/0 group-hover:bg-stone-950/25 transition-colors flex items-center justify-center">
+                        <span className="opacity-0 group-hover:opacity-100 transition-opacity p-3 rounded-full bg-white/90 text-stone-900 shadow-lg">
+                          <Expand className="w-4 h-4" aria-hidden="true" />
+                        </span>
+                      </div>
                     </div>
-                    <p className="whitespace-pre-line text-sm font-medium text-stone-800 dark:text-stone-100 leading-snug line-clamp-2 break-words">
-                      {captionText}
-                    </p>
-                    {descriptionText && (
-                      <p className="whitespace-pre-line text-xs text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2 mt-1.5 break-words">
-                        {descriptionText}
-                      </p>
-                    )}
                   </button>
 
-                  <div className="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end">
+                  <div className="p-4 sm:p-5 flex flex-col gap-3">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void handleShareAlbum(album);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
-                      aria-label={`${strings.common.share}: ${captionText}`}
+                      onClick={() => openAlbum(album.id, album.url, album.photos)}
+                      className="text-left cursor-pointer"
                     >
-                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{strings.common.share}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
+                        <span className="font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)]">
+                          {strings.gallery.categories[album.category] || album.category}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <time className="font-mono-num" dateTime={album.date}>
+                          {album.date}
+                        </time>
+                        {totalCount > 1 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono-num">
+                              {totalCount} {strings.gallery.photosBadge}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="whitespace-pre-line text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-50 leading-snug break-words">
+                        {captionText}
+                      </h3>
+                      {descriptionText && (
+                        <FormattedText
+                          text={descriptionText}
+                          className="space-y-1.5 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed mt-2 break-words"
+                        />
+                      )}
                     </button>
+
+                    <div className="pt-2.5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleShareAlbum(album);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap"
+                        aria-label={`${strings.common.share}: ${captionText}`}
+                      >
+                        <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{strings.common.share}</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+                </motion.article>
+              );
+            }}
+          />
+        )}
       </div>
 
       {/* Full-Screen Event Album Lightbox Modal */}

@@ -192,6 +192,7 @@ export const UI_STRINGS: Record<Language, {
     previous: string;
     next: string;
     close: string;
+    emptyState: string;
   };
   contact: {
     kicker: string;
@@ -414,6 +415,7 @@ export const UI_STRINGS: Record<Language, {
       previous: 'Previous photo',
       next: 'Next photo',
       close: 'Close lightbox',
+      emptyState: 'No event albums have been added to this category yet.',
     },
     contact: {
       kicker: 'Visit & Connect',
@@ -636,6 +638,7 @@ export const UI_STRINGS: Record<Language, {
       previous: 'முந்தைய படம்',
       next: 'அடுத்த படம்',
       close: 'மூடுக',
+      emptyState: 'இப்பிரிவில் நிகழ்வுப் படத்தொகுப்புகள் எதுவும் சேர்க்கப்படவில்லை.',
     },
     contact: {
       kicker: 'வருகை மற்றும் தொடர்பு',
