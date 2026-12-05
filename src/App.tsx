@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { AcademicsSection } from './components/AcademicsSection';
@@ -24,71 +25,145 @@ import { StatsBar } from './components/StatsBar';
 import { ToastContainer } from './components/ToastContainer';
 import { SchoolDataProvider, useSchoolData } from './context/SchoolDataContext';
 import { NoticeItem, PublicTab } from './types/school';
+import {
+  getPathForTab,
+  getRouteSeoMeta,
+  isAdminPathname,
+  resolveTabFromLocation,
+} from './utils/routes';
 
-const VALID_PUBLIC_TABS: PublicTab[] = [
-  'home',
-  'heritage',
-  'academics',
-  'staff',
-  'formerPrincipals',
-  'examResults',
-  'notices',
-  'achievements',
-  'gallery',
-  'contact',
-];
-
-function parseDeepLinkFromLocation(): { tab: PublicTab; itemId: string | null } {
-  const params = new URLSearchParams(window.location.search);
-  const rawTab = params.get('tab');
-  const rawItem = params.get('item');
-  const validTab = VALID_PUBLIC_TABS.includes(rawTab as PublicTab)
-    ? (rawTab as PublicTab)
-    : 'home';
-  return {
-    tab: validTab,
-    itemId: rawItem && rawItem.trim() ? rawItem.trim() : null,
-  };
+function RouteAnimatedPage({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.16 }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 function AppShell() {
   const { data, isLoading, language, setLanguage } = useSchoolData();
-  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
-    return window.location.pathname.replace(/\/+$/, '') === '/admin';
-  });
-  const [activeTab, setActiveTab] = useState<PublicTab>(() => {
-    return parseDeepLinkFromLocation().tab;
-  });
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isAdminRoute = isAdminPathname(location.pathname);
+
+  const routeInfo = useMemo(
+    () => resolveTabFromLocation(location.pathname, location.search),
+    [location.pathname, location.search]
+  );
+
+  const activeTab: PublicTab = routeInfo.tab;
+
   const [deepLinkItemId, setDeepLinkItemId] = useState<string | null>(() => {
-    return parseDeepLinkFromLocation().itemId;
+    return routeInfo.itemId;
   });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
   const [splashDone, setSplashDone] = useState<boolean>(() => {
-    return window.location.pathname.replace(/\/+$/, '') === '/admin';
+    return isAdminPathname(window.location.pathname);
   });
 
   const handleSplashComplete = useCallback(() => {
     setSplashDone(true);
   }, []);
 
+  // Sync URL query params (?lang=, ?item=, legacy ?tab=) cleanly with router state
   useEffect(() => {
-    const onPopState = () => {
-      const nextAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin';
-      setIsAdminRoute(nextAdmin);
-      if (!nextAdmin) {
-        const parsed = parseDeepLinkFromLocation();
-        setActiveTab(parsed.tab);
-        setDeepLinkItemId(parsed.itemId);
-        const urlLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
-        if (urlLang === 'ta' || urlLang === 'en') {
-          setLanguage(urlLang);
-        }
+    if (isAdminRoute) return;
+
+    const params = new URLSearchParams(location.search);
+    const urlLang = params.get('lang')?.toLowerCase();
+    if (urlLang === 'ta' || urlLang === 'en') {
+      setLanguage(urlLang);
+    }
+
+    if (routeInfo.itemId) {
+      setDeepLinkItemId(routeInfo.itemId);
+    }
+
+    // Redirect legacy /?tab=... deep-links to clean URL paths while preserving item & lang params
+    if (routeInfo.hasLegacyTabQuery) {
+      const targetPath = getPathForTab(routeInfo.tab);
+      const nextParams = new URLSearchParams(location.search);
+      nextParams.delete('tab');
+      const searchStr = nextParams.toString();
+      navigate(`${targetPath}${searchStr ? `?${searchStr}` : ''}`, { replace: true });
+    }
+  }, [
+    isAdminRoute,
+    location.search,
+    routeInfo.hasLegacyTabQuery,
+    routeInfo.tab,
+    routeInfo.itemId,
+    navigate,
+    setLanguage,
+  ]);
+
+  // Sync dynamic document.title, meta description, canonical link & OG metadata per route & language
+  useEffect(() => {
+    if (isLoading) return;
+    const seo = getRouteSeoMeta({
+      isAdminRoute,
+      tab: activeTab,
+      data,
+      language,
+    });
+
+    const upsertMeta = (
+      selector: string,
+      attrName: 'name' | 'property',
+      attrVal: string,
+      content: string
+    ) => {
+      if (!content) return;
+      let tag = document.querySelector<HTMLMetaElement>(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attrName, attrVal);
+        document.head.appendChild(tag);
       }
+      tag.setAttribute('content', content);
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [setLanguage]);
+
+    if (seo.title) {
+      document.title = seo.title;
+      upsertMeta('meta[property="og:title"]', 'property', 'og:title', seo.title);
+      upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title);
+    }
+    if (seo.description) {
+      upsertMeta('meta[name="description"]', 'name', 'description', seo.description);
+      upsertMeta(
+        'meta[property="og:description"]',
+        'property',
+        'og:description',
+        seo.description
+      );
+      upsertMeta(
+        'meta[name="twitter:description"]',
+        'name',
+        'twitter:description',
+        seo.description
+      );
+    }
+
+    const canonicalHref = `${window.location.origin}${
+      isAdminRoute ? '/admin' : getPathForTab(activeTab)
+    }`;
+    upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalHref);
+
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonicalHref;
+  }, [isLoading, isAdminRoute, activeTab, data, language]);
 
   // Automatically open deep-linked Notice once data has finished loading
   useEffect(() => {
@@ -98,18 +173,27 @@ function AppShell() {
       setSelectedNotice(match);
     }
     setDeepLinkItemId(null);
-    if (window.location.search) {
-      window.history.replaceState({}, '', '/');
+    if (location.search) {
+      navigate(location.pathname, { replace: true });
     }
-  }, [isLoading, isAdminRoute, activeTab, deepLinkItemId, data.notices]);
+  }, [
+    isLoading,
+    isAdminRoute,
+    activeTab,
+    deepLinkItemId,
+    data.notices,
+    location.pathname,
+    location.search,
+    navigate,
+  ]);
 
-  // Clean query parameters when deep-linked into Exam Results, Achievements, or Gallery
+  // Clean query parameters after deep-linking into Exam Results, Honours, or Gallery
   const clearDeepLink = useCallback(() => {
     setDeepLinkItemId(null);
-    if (window.location.search) {
-      window.history.replaceState({}, '', '/');
+    if (location.search) {
+      navigate(location.pathname, { replace: true });
     }
-  }, []);
+  }, [location.pathname, location.search, navigate]);
 
   // Global Ctrl+K shortcut for quick academic search on public view
   useEffect(() => {
@@ -124,30 +208,29 @@ function AppShell() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isAdminRoute]);
 
-  const handleSelectTab = useCallback((tab: PublicTab) => {
-    setActiveTab(tab);
-    setDeepLinkItemId(null);
-    if (window.location.search) {
-      window.history.replaceState({}, '', '/');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleSelectTab = useCallback(
+    (tab: PublicTab) => {
+      const targetPath = getPathForTab(tab);
+      setDeepLinkItemId(null);
+      if (location.pathname !== targetPath || location.search) {
+        navigate(targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [location.pathname, location.search, navigate]
+  );
 
   const navigateToAdmin = useCallback(() => {
-    if (window.location.pathname !== '/admin') {
-      window.history.pushState({}, '', '/admin');
+    if (!isAdminPathname(location.pathname)) {
+      navigate('/admin');
     }
-    setIsAdminRoute(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [location.pathname, navigate]);
 
   const navigateToPublic = useCallback(() => {
-    if (window.location.pathname !== '/' || window.location.search) {
-      window.history.pushState({}, '', '/');
-    }
-    setIsAdminRoute(false);
+    navigate('/');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [navigate]);
 
   if (isAdminRoute && isLoading) {
     return (
@@ -174,178 +257,150 @@ function AppShell() {
           key="portal-main"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         >
           {isAdminRoute ? (
             <AdminPortal onBackToSite={navigateToPublic} />
           ) : (
             <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
-          <Header
-            activeTab={activeTab}
-            onSelectTab={handleSelectTab}
-            onOpenSearch={() => setIsSearchOpen(true)}
-            onSelectBulletinNotice={(notice) => {
-              setActiveTab('notices');
-              setSelectedNotice(notice);
-              setDeepLinkItemId(null);
-              if (window.location.search) {
-                window.history.replaceState({}, '', '/');
-              }
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
+              <Header
+                activeTab={activeTab}
+                onSelectTab={handleSelectTab}
+                onOpenSearch={() => setIsSearchOpen(true)}
+                onSelectBulletinNotice={(notice) => {
+                  setSelectedNotice(notice);
+                  setDeepLinkItemId(null);
+                  navigate(getPathForTab('notices'));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
 
-          <main className="flex-1">
-            <AnimatePresence mode="wait">
-              {activeTab === 'home' && (
-                <motion.div
-                  key="tab-home"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <HeroSection onSelectTab={handleSelectTab} />
-                  <StatsBar />
-                  <MottoSpotlight />
-                  <PrincipalDesk />
-                  <HomeGallerySection />
-                  <SmartSystemsSection />
-                </motion.div>
-              )}
+              <main className="flex-1">
+                <AnimatePresence mode="wait">
+                  <Routes location={location} key={location.pathname}>
+                    <Route
+                      path="/"
+                      element={
+                        <RouteAnimatedPage>
+                          <HeroSection onSelectTab={handleSelectTab} />
+                          <StatsBar />
+                          <MottoSpotlight />
+                          <PrincipalDesk />
+                          <HomeGallerySection />
+                          <SmartSystemsSection />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/heritage"
+                      element={
+                        <RouteAnimatedPage>
+                          <HeritageSection />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/academics"
+                      element={
+                        <RouteAnimatedPage>
+                          <AcademicsSection />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/staff"
+                      element={
+                        <RouteAnimatedPage>
+                          <StaffSection />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/former-principals"
+                      element={
+                        <RouteAnimatedPage>
+                          <FormerPrincipalsSection />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/exam-results"
+                      element={
+                        <RouteAnimatedPage>
+                          <ExamResultsSection
+                            highlightedItemId={deepLinkItemId}
+                            onClearHighlight={clearDeepLink}
+                          />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/notices"
+                      element={
+                        <RouteAnimatedPage>
+                          <NoticesSection
+                            selectedNotice={selectedNotice}
+                            onSelectNotice={setSelectedNotice}
+                          />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/honours"
+                      element={
+                        <RouteAnimatedPage>
+                          <AchievementsSection
+                            highlightedItemId={deepLinkItemId}
+                            onClearHighlight={clearDeepLink}
+                          />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/achievements"
+                      element={
+                        <RouteAnimatedPage>
+                          <AchievementsSection
+                            highlightedItemId={deepLinkItemId}
+                            onClearHighlight={clearDeepLink}
+                          />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/gallery"
+                      element={
+                        <RouteAnimatedPage>
+                          <GallerySection
+                            initialAlbumId={deepLinkItemId}
+                            onClearInitialAlbum={clearDeepLink}
+                          />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route
+                      path="/contact"
+                      element={
+                        <RouteAnimatedPage>
+                          <ContactSection />
+                        </RouteAnimatedPage>
+                      }
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </AnimatePresence>
+              </main>
 
-              {activeTab === 'heritage' && (
-                <motion.div
-                  key="tab-heritage"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <HeritageSection />
-                </motion.div>
-              )}
+              <Footer onSelectTab={handleSelectTab} onOpenAdmin={navigateToAdmin} />
 
-              {activeTab === 'academics' && (
-                <motion.div
-                  key="tab-academics"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <AcademicsSection />
-                </motion.div>
-              )}
-
-              {activeTab === 'staff' && (
-                <motion.div
-                  key="tab-staff"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <StaffSection />
-                </motion.div>
-              )}
-
-              {activeTab === 'formerPrincipals' && (
-                <motion.div
-                  key="tab-former-principals"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <FormerPrincipalsSection />
-                </motion.div>
-              )}
-
-              {activeTab === 'examResults' && (
-                <motion.div
-                  key="tab-exam-results"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <ExamResultsSection
-                    highlightedItemId={deepLinkItemId}
-                    onClearHighlight={clearDeepLink}
-                  />
-                </motion.div>
-              )}
-
-              {activeTab === 'notices' && (
-                <motion.div
-                  key="tab-notices"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <NoticesSection
-                    selectedNotice={selectedNotice}
-                    onSelectNotice={setSelectedNotice}
-                  />
-                </motion.div>
-              )}
-
-              {activeTab === 'achievements' && (
-                <motion.div
-                  key="tab-achievements"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <AchievementsSection
-                    highlightedItemId={deepLinkItemId}
-                    onClearHighlight={clearDeepLink}
-                  />
-                </motion.div>
-              )}
-
-              {activeTab === 'gallery' && (
-                <motion.div
-                  key="tab-gallery"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <GallerySection
-                    initialAlbumId={deepLinkItemId}
-                    onClearInitialAlbum={clearDeepLink}
-                  />
-                </motion.div>
-              )}
-
-              {activeTab === 'contact' && (
-                <motion.div
-                  key="tab-contact"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <ContactSection />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </main>
-
-          <Footer onSelectTab={handleSelectTab} onOpenAdmin={navigateToAdmin} />
-
-          <CommandSearchModal
-            isOpen={isSearchOpen}
-            onClose={() => setIsSearchOpen(false)}
-            onSelectTab={handleSelectTab}
-            onSelectNotice={(notice) => {
-              setSelectedNotice(notice);
-            }}
-          />
+              <CommandSearchModal
+                isOpen={isSearchOpen}
+                onClose={() => setIsSearchOpen(false)}
+                onSelectTab={handleSelectTab}
+                onSelectNotice={(notice) => {
+                  setSelectedNotice(notice);
+                }}
+              />
             </div>
           )}
         </motion.div>

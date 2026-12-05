@@ -1,4 +1,5 @@
 import { BilingualText, Language, PublicTab } from '../types/school';
+import { TAB_TO_PATH } from './routes';
 
 /**
  * Normalizes Windows/legacy line endings (\r\n, \r) to Unix \n while preserving all line breaks.
@@ -258,12 +259,12 @@ export function readAudioFile(
 }
 
 /**
- * Builds a shareable direct deep-link URL targeting a specific public tab, item ID, and optional language.
+ * Builds a shareable direct deep-link URL targeting a clean public route, item ID, and optional language.
  */
 export function buildShareUrl(tab: PublicTab, itemId: string, lang?: Language): string {
   if (typeof window === 'undefined') return '';
-  const url = new URL(window.location.origin + '/');
-  url.searchParams.set('tab', tab);
+  const routePath = TAB_TO_PATH[tab] || '/';
+  const url = new URL(`${window.location.origin}${routePath}`);
   url.searchParams.set('item', itemId);
   if (lang === 'ta') {
     url.searchParams.set('lang', 'ta');

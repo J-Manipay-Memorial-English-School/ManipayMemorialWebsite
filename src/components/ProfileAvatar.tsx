@@ -171,6 +171,7 @@ interface ProfileAvatarProps {
   name: string;
   className?: string;
   iconSizeClass?: string;
+  loading?: 'lazy' | 'eager';
 }
 
 export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
@@ -179,6 +180,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   name,
   className = '',
   iconSizeClass = 'w-1/2 h-1/2',
+  loading = 'lazy',
 }) => {
   const cleanUrl = photoUrl?.trim() || '';
   const [hasError, setHasError] = useState(false);
@@ -203,6 +205,8 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
     <img
       src={cleanUrl}
       alt={name}
+      loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={`w-full h-full object-cover object-top ${className}`}

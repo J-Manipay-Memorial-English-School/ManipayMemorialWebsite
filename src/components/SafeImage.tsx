@@ -6,6 +6,9 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export const SafeImage: React.FC<SafeImageProps> = ({
@@ -13,6 +16,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   alt,
   className = 'w-full h-full object-cover',
   fallbackLabel,
+  loading = 'lazy',
+  decoding = 'async',
+  fetchPriority,
 }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -39,6 +45,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={src}
       alt={alt}
+      loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

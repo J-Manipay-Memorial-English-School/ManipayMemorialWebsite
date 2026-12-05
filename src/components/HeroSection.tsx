@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { PublicTab } from '../types/school';
+import { getPathForTab } from '../utils/routes';
 import { pickText, resolveFreshAssetUrl } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 import { SafeImage } from './SafeImage';
@@ -122,6 +124,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab }) => {
         <SafeImage
           src={resolvedBannerUrl}
           alt={pickText(data.schoolName, language)}
+          loading="eager"
+          fetchPriority="high"
           className="w-full h-full object-cover object-center transition-opacity duration-300"
         />
       </div>
@@ -200,8 +204,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab }) => {
             transition={{ duration: 0.26, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-wrap items-center gap-3.5"
           >
-            <button
-              type="button"
+            <Link
+              to={getPathForTab('academics')}
               onClick={() => onSelectTab('academics')}
               className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold text-white shadow-lg transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
               style={{ backgroundColor: 'var(--brand-primary)' }}
@@ -210,10 +214,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab }) => {
                 {pickText(data.hero.primaryCtaLabel, language) || strings.hero.exploreAcademics}
               </span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </Link>
 
-            <button
-              type="button"
+            <Link
+              to={getPathForTab('contact')}
               onClick={() => onSelectTab('contact')}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white bg-stone-950/45 hover:bg-stone-950/65 backdrop-blur-md border border-white/30 transition-all duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -221,7 +225,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab }) => {
               <span>
                 {pickText(data.hero.secondaryCtaLabel, language) || strings.hero.contactLocation}
               </span>
-            </button>
+            </Link>
           </motion.div>
         </div>
       </div>

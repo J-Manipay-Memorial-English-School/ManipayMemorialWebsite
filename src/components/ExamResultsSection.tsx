@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Award, Camera, ChevronLeft, ChevronRight, Share2, Sparkles, X } from 'lucide-react';
+import { Award, Camera, ChevronLeft, ChevronRight, Clock, Share2, Sparkles, X } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { ExamCategory } from '../types/school';
 import { pickText, sharePortalItem } from '../utils/schoolHelpers';
@@ -89,6 +89,8 @@ export const ExamResultsSection: React.FC<ExamResultsSectionProps> = ({
     }
   };
 
+  const lastUpdatedDate = data.updatedAt ? data.updatedAt.slice(0, 10) : '';
+
   return (
     <section
       id="exam-results"
@@ -105,6 +107,15 @@ export const ExamResultsSection: React.FC<ExamResultsSectionProps> = ({
           <p className="text-stone-600 dark:text-stone-300 text-base leading-relaxed">
             {strings.examResults.subtitle}
           </p>
+          {lastUpdatedDate && (
+            <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{strings.common.lastUpdated}:</span>
+              <time className="font-mono-num font-medium" dateTime={lastUpdatedDate}>
+                {lastUpdatedDate}
+              </time>
+            </p>
+          )}
         </div>
 
         {/* Category Filter Tabs */}

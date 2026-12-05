@@ -120,12 +120,12 @@ const DEFAULT_BANNER_PATH = '/src/assets/images/hero_school_campus_1794888811093
 
 const DEFAULT_SCHOOL_NAME: Record<OgLanguage, string> = {
   en: 'J/Manipay Memorial English School',
-  ta: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை',
+  ta: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை',
 };
 
 const DEFAULT_DESCRIPTION: Record<OgLanguage, string> = {
   en: 'Official bilingual (Tamil & English) academic portal for J/Manipay Memorial English School — 1C Provincial School (Medium of Instruction: Tamil), Memorial Lane, Manipay, Jaffna.',
-  ta: 'யாழ்ப்பாணம் மானிப்பாயில் அமைந்துள்ள 1C மாகாணப் பாடசாலையான யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் உத்தியோகபூர்வ தமிழ் & ஆங்கில இணையத்தளம்.',
+  ta: 'யாழ்ப்பாணம் மானிப்பாயில் அமைந்துள்ள 1C மாகாணப் பாடசாலையான யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் உத்தியோகபூர்வ தமிழ் & ஆங்கில இணையத்தளம்.',
 };
 
 const TAB_TITLES: Record<OgPublicTab, Record<OgLanguage, string>> = {
@@ -139,6 +139,33 @@ const TAB_TITLES: Record<OgPublicTab, Record<OgLanguage, string>> = {
   achievements: { en: 'Honours & Achievements', ta: 'சாதனைகள்' },
   gallery: { en: 'Photo Gallery', ta: 'படத்தொகுப்பு' },
   contact: { en: 'Contact & Location', ta: 'தொடர்பு' },
+};
+
+const TAB_TO_PATH: Record<OgPublicTab, string> = {
+  home: '/',
+  heritage: '/heritage',
+  academics: '/academics',
+  staff: '/staff',
+  formerPrincipals: '/former-principals',
+  examResults: '/exam-results',
+  notices: '/notices',
+  achievements: '/honours',
+  gallery: '/gallery',
+  contact: '/contact',
+};
+
+const PATH_TO_TAB: Record<string, OgPublicTab> = {
+  '/': 'home',
+  '/heritage': 'heritage',
+  '/academics': 'academics',
+  '/staff': 'staff',
+  '/former-principals': 'formerPrincipals',
+  '/exam-results': 'examResults',
+  '/notices': 'notices',
+  '/honours': 'achievements',
+  '/achievements': 'achievements',
+  '/gallery': 'gallery',
+  '/contact': 'contact',
 };
 
 const EXAM_CATEGORY_LABELS: Record<string, Record<OgLanguage, string>> = {
@@ -317,8 +344,15 @@ export function resolveOpenGraphMeta(params: {
   const rawLang = parsedUrl.searchParams.get('lang')?.toLowerCase();
   const lang: OgLanguage = rawLang === 'ta' ? 'ta' : 'en';
 
-  const rawTab = (parsedUrl.searchParams.get('tab') || 'home') as OgPublicTab;
-  const tab: OgPublicTab = rawTab in TAB_TITLES ? rawTab : 'home';
+  const normalizedPath = (parsedUrl.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  const pathTab = PATH_TO_TAB[normalizedPath];
+  const queryTab = parsedUrl.searchParams.get('tab') as OgPublicTab | null;
+  const tab: OgPublicTab =
+    pathTab && pathTab !== 'home'
+      ? pathTab
+      : queryTab && queryTab in TAB_TITLES
+        ? queryTab
+        : pathTab ?? 'home';
   const itemId = parsedUrl.searchParams.get('item')?.trim() || '';
 
   const schoolName = pickBilingual(
@@ -474,8 +508,9 @@ export function resolveOpenGraphMeta(params: {
     }
   }
 
-  const canonicalUrl = new URL(`${origin}${parsedUrl.pathname === '/admin' ? '/admin' : '/'}`);
-  if (tab !== 'home') canonicalUrl.searchParams.set('tab', tab);
+  const canonicalPath =
+    normalizedPath === '/admin' ? '/admin' : TAB_TO_PATH[tab] || '/';
+  const canonicalUrl = new URL(`${origin}${canonicalPath}`);
   if (itemId) canonicalUrl.searchParams.set('item', itemId);
   if (rawLang === 'ta' || rawLang === 'en') canonicalUrl.searchParams.set('lang', rawLang);
 

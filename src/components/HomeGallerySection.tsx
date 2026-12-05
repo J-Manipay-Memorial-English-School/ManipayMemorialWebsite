@@ -48,9 +48,9 @@ export const HomeGallerySection: React.FC = () => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxIndex(null);
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' && photos.length > 1) {
         setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % photos.length));
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && photos.length > 1) {
         setLightboxIndex((prev) =>
           prev === null ? null : (prev - 1 + photos.length) % photos.length
         );

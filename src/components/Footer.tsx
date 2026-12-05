@@ -1,10 +1,13 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLink, Lock } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { PublicTab } from '../types/school';
+import { getPathForTab } from '../utils/routes';
 import { pickText } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
 import { SchoolCrest } from './SchoolCrest';
+import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface FooterProps {
   onSelectTab: (tab: PublicTab) => void;
@@ -16,7 +19,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
 
   const footer = data.footer;
   const columns = footer?.columns ?? [];
-  const socialLinks = data.contact?.socialLinks ?? [];
+  const socialLinks = (data.contact?.socialLinks ?? []).filter((link) => link.url?.trim());
   const descriptionText =
     pickText(footer?.description, language) || strings.footer.description;
   const copyrightText =
@@ -38,12 +41,16 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 pb-10 border-b border-stone-800">
           {/* School Identity & Brand Summary */}
           <div className={columns.length > 0 ? 'lg:col-span-5 space-y-4 min-w-0' : 'lg:col-span-12 space-y-4 min-w-0'}>
-            <div className="flex items-center gap-3">
-              <SchoolCrest className="w-9 h-9 shrink-0" />
-              <span className="font-display text-base sm:text-lg font-semibold text-white leading-snug">
+            <Link
+              to={getPathForTab('home')}
+              onClick={() => onSelectTab('home')}
+              className="inline-flex items-center gap-3 group"
+            >
+              <SchoolCrest className="w-9 h-9 shrink-0 transition-transform duration-150 group-hover:scale-105" />
+              <span className="font-display text-base sm:text-lg font-semibold text-white leading-snug group-hover:text-stone-200 transition-colors">
                 {pickText(data.schoolName, language)}
               </span>
-            </div>
+            </Link>
             {descriptionText && (
               <FormattedText
                 text={descriptionText}
@@ -62,10 +69,17 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
                       href={link.url}
                       target={isExternal ? '_blank' : undefined}
                       rel={isExternal ? 'noopener noreferrer' : undefined}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-900 border border-stone-800 text-stone-300 hover:text-white hover:border-stone-600 transition-colors"
+                      aria-label={labelText}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-900 border border-stone-800 text-stone-300 hover:text-white hover:border-stone-600 transition-colors"
                     >
+                      <SocialPlatformIcon
+                        platform={link.platform}
+                        className="w-3.5 h-3.5 text-[var(--brand-accent)] shrink-0"
+                      />
                       <span>{labelText}</span>
-                      {isExternal && <ExternalLink className="w-3 h-3 opacity-70" aria-hidden="true" />}
+                      {isExternal && (
+                        <ExternalLink className="w-3 h-3 opacity-60 shrink-0" aria-hidden="true" />
+                      )}
                     </a>
                   );
                 })}
@@ -98,13 +112,13 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
                         if (item.linkType === 'tab' && item.tab) {
                           return (
                             <li key={item.id} className="min-w-0">
-                              <button
-                                type="button"
+                              <Link
+                                to={getPathForTab(item.tab)}
                                 onClick={() => onSelectTab(item.tab!)}
-                                className="hover:text-white transition-colors text-left leading-snug cursor-pointer"
+                                className="hover:text-white transition-colors text-left leading-snug inline-block"
                               >
                                 {labelText}
-                              </button>
+                              </Link>
                             </li>
                           );
                         }
@@ -148,17 +162,19 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
             {copyrightText}
           </p>
 
-          <button
-            type="button"
-            onClick={onOpenAdmin}
+          <Link
+            to="/admin"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenAdmin();
+            }}
             className="inline-flex items-center gap-1.5 text-stone-400 hover:text-white transition-colors cursor-pointer py-1.5 px-2.5 rounded shrink-0"
           >
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{adminLabelText}</span>
-          </button>
+          </Link>
         </div>
       </div>
     </footer>
   );
 };
-

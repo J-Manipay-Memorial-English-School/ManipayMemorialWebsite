@@ -105,7 +105,7 @@ export interface AchievementItem {
   photoUrl?: string;
 }
 
-export type GalleryCategory = 'Seminars' | 'Academics' | 'Sports' | 'Cultural';
+export type GalleryCategory = 'Seminars' | 'Academics' | 'Sports' | 'Cultural' | 'Other';
 
 export interface GalleryPhoto {
   id: string;

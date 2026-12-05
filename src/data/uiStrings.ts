@@ -17,6 +17,7 @@ export const UI_STRINGS: Record<Language, {
     share: string;
     shareCopied: string;
     shareFailed: string;
+    lastUpdated: string;
   };
   homeGallery: {
     kicker: string;
@@ -31,6 +32,7 @@ export const UI_STRINGS: Record<Language, {
     tickerLabel: string;
     toggleTheme: string;
     openMenu: string;
+    moreNav: string;
   };
   hero: {
     exploreAcademics: string;
@@ -183,6 +185,7 @@ export const UI_STRINGS: Record<Language, {
       Academics: string;
       Sports: string;
       Cultural: string;
+      Other: string;
     };
     photoCount: string;
     photosBadge: string;
@@ -198,6 +201,8 @@ export const UI_STRINGS: Record<Language, {
     phoneLabel: string;
     emailLabel: string;
     hoursLabel: string;
+    openMaps: string;
+    socialHeading: string;
     formTitle: string;
     nameLabel: string;
     emailFieldLabel: string;
@@ -234,6 +239,7 @@ export const UI_STRINGS: Record<Language, {
       share: 'Share',
       shareCopied: 'Share link copied to clipboard.',
       shareFailed: 'Unable to copy share link.',
+      lastUpdated: 'Last Updated',
     },
     homeGallery: {
       kicker: 'School Surroundings',
@@ -248,6 +254,7 @@ export const UI_STRINGS: Record<Language, {
       tickerLabel: 'Bulletins',
       toggleTheme: 'Toggle color theme',
       openMenu: 'Toggle navigation menu',
+      moreNav: 'More',
     },
     hero: {
       exploreAcademics: 'Explore Academics',
@@ -400,6 +407,7 @@ export const UI_STRINGS: Record<Language, {
         Academics: 'Academics',
         Sports: 'Sports',
         Cultural: 'Cultural',
+        Other: 'Other',
       },
       photoCount: 'Archive Photographs',
       photosBadge: 'photos',
@@ -415,6 +423,8 @@ export const UI_STRINGS: Record<Language, {
       phoneLabel: 'Office Telephone',
       emailLabel: 'Official Email',
       hoursLabel: 'Office Hours',
+      openMaps: 'Open in Google Maps',
+      socialHeading: 'Official Channels & Quick Links',
       formTitle: 'Send an Inquiry',
       nameLabel: 'Full Name',
       emailFieldLabel: 'Email Address',
@@ -451,11 +461,12 @@ export const UI_STRINGS: Record<Language, {
       share: 'பகிர்',
       shareCopied: 'பகிர்வு இணைப்பு நகலெடுக்கப்பட்டது.',
       shareFailed: 'இணைப்பை நகலெடுக்க முடியவில்லை.',
+      lastUpdated: 'கடைசியாகப் புதுப்பிக்கப்பட்டது',
     },
     homeGallery: {
       kicker: 'பாடசாலைச் சூழல்',
       heading: 'எமது பாடசாலையின் எழில்மிகு காட்சிகள்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் சுற்றுச்சூழல்',
+      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் சுற்றுச்சூழல்',
       viewAllGallery: 'நிகழ்வுப் படத்தொகுப்பைக் காண்க',
     },
     header: {
@@ -465,6 +476,7 @@ export const UI_STRINGS: Record<Language, {
       tickerLabel: 'முக்கிய செய்திகள்',
       toggleTheme: 'ஒளி / இருள் தோற்றத்தை மாற்றவும்',
       openMenu: 'வழிசெலுத்தல் பட்டியைத் திறக்கவும்',
+      moreNav: 'மேலும்',
     },
     hero: {
       exploreAcademics: 'கல்விப் பிரிவுகளைப் பார்க்க',
@@ -533,7 +545,7 @@ export const UI_STRINGS: Record<Language, {
     staff: {
       kicker: 'தலைமைத்துவமும் பணியாளர் குழாமும்',
       heading: 'அதிபர் மற்றும் பணியாளர் குழாம்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் கல்வி மற்றும் நிர்வாகப் பணிகளை வழிநடத்தும் அதிபர், ஆசிரியர்கள் மற்றும் கல்விசாரா ஊழியர்களின் விபரங்கள்.',
+      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் கல்வி மற்றும் நிர்வாகப் பணிகளை வழிநடத்தும் அதிபர், ஆசிரியர்கள் மற்றும் கல்விசாரா ஊழியர்களின் விபரங்கள்.',
       principalRoleLabel: 'பாடசாலைத் தலைமைத்துவம் · அதிபர்',
       teachersHeading: 'ஆசிரியர்கள்',
       nonAcademicHeading: 'கல்விசாரா ஊழியர்கள்',
@@ -548,7 +560,7 @@ export const UI_STRINGS: Record<Language, {
     formerPrincipals: {
       kicker: 'பாரம்பரியத்தின் வழிகாட்டிகள்',
       heading: 'முன்னாள் அதிபர்கள்',
-      subtitle: 'தலைமுறைகளாக யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையை வழிநடத்தி உயர்த்திய முன்னாள் அதிபர்களுக்கான நன்றிப் பதிவு.',
+      subtitle: 'தலைமுறைகளாக யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையை வழிநடத்தி உயர்த்திய முன்னாள் அதிபர்களுக்கான நன்றிப் பதிவு.',
       tenureLabel: 'பணிக்காலம்',
       emptyState: 'முன்னாள் அதிபர் விபரங்கள் இன்னும் சேர்க்கப்படவில்லை.',
     },
@@ -570,7 +582,7 @@ export const UI_STRINGS: Record<Language, {
     smartSystems: {
       kicker: 'எண்ணிமப் பாடசாலைக் கட்டமைப்பு',
       heading: 'எமது ஸ்மார்ட் அமைப்புகள்',
-      subtitle: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலையின் அன்றாட நிர்வாகம், வரவுப் பதிவு, பரீட்சை அறிக்கை மற்றும் நேர ஒழுங்கமைப்பை வழிநடத்தும் எண்ணிமத் தளங்கள்.',
+      subtitle: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலையின் அன்றாட நிர்வாகம், வரவுப் பதிவு, பரீட்சை அறிக்கை மற்றும் நேர ஒழுங்கமைப்பை வழிநடத்தும் எண்ணிமத் தளங்கள்.',
       launchButton: 'தளத்தைத் திறக்க',
       comingSoon: 'இணைப்பு விரைவில்',
     },
@@ -617,6 +629,7 @@ export const UI_STRINGS: Record<Language, {
         Academics: 'கல்வி',
         Sports: 'விளையாட்டு',
         Cultural: 'கலாச்சாரம்',
+        Other: 'ஏனையவை',
       },
       photoCount: 'ஆவணப் புகைப்படங்கள்',
       photosBadge: 'படங்கள்',
@@ -627,11 +640,13 @@ export const UI_STRINGS: Record<Language, {
     contact: {
       kicker: 'வருகை மற்றும் தொடர்பு',
       heading: 'தொடர்புகள் மற்றும் பாடசாலை அமைவிடம்',
-      subtitle: 'மாணவர் அனுமதி, பழைய மாணவர் தொடர்புகள் மற்றும் அலுவலகத் தகவல்களுக்கு மானிப்பாய் மெமோறியல் லேன் பாடசாலையைத் தொடர்பு கொள்ளவும்.',
+      subtitle: 'மாணவர் அனுமதி, பழைய மாணவர் தொடர்புகள் மற்றும் அலுவலகத் தகவல்களுக்கு மானிப்பாய் மெமோரியல் லேன் பாடசாலையைத் தொடர்பு கொள்ளவும்.',
       addressLabel: 'பாடசாலை முகவரி',
       phoneLabel: 'அலுவலகத் தொலைபேசி',
       emailLabel: 'மின்னஞ்சல்',
       hoursLabel: 'அலுவலக நேரம்',
+      openMaps: 'Google வரைபடத்தில் திறக்க',
+      socialHeading: 'உத்தியோகபூர்வ தளங்கள் மற்றும் இணைப்புகள்',
       formTitle: 'விசாரணைப் படிவம்',
       nameLabel: 'முழுப் பெயர்',
       emailFieldLabel: 'மின்னஞ்சல் முகவரி',
@@ -648,7 +663,7 @@ export const UI_STRINGS: Record<Language, {
       quickLinks: 'பிரிவுகள்',
       schoolInfo: 'பாடசாலைத் தகவல்கள்',
       adminPortal: 'நிர்வாகப் பக்கம்',
-      copyright: 'யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+      copyright: 'யா/மானிப்பாய் மெமோரியல் ஆங்கிலப் பாடசாலை. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
     },
   },
 };

@@ -45,7 +45,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
     return data.gallery.filter((p) => p.category === filter);
   }, [data.gallery, filter]);
 
-  const categories: GalleryFilter[] = ['All', 'Seminars', 'Academics', 'Sports', 'Cultural'];
+  const categories: GalleryFilter[] = ['All', 'Seminars', 'Academics', 'Sports', 'Cultural', 'Other'];
 
   const activeAlbum = useMemo(
     () => filteredAlbums.find((p) => p.id === activeAlbumId) ?? null,
@@ -54,9 +54,12 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
 
   const albumPhotos = useMemo(() => {
     if (!activeAlbum) return [];
-    return activeAlbum.photos && activeAlbum.photos.length > 0
-      ? activeAlbum.photos
-      : [activeAlbum.url];
+    const list =
+      activeAlbum.photos && activeAlbum.photos.length > 0
+        ? activeAlbum.photos.map((u) => u?.trim()).filter(Boolean)
+        : [activeAlbum.url];
+    const unique = Array.from(new Set(list.filter(Boolean)));
+    return unique.length > 0 ? unique : [activeAlbum.url].filter(Boolean);
   }, [activeAlbum]);
 
   useEffect(() => {
@@ -65,9 +68,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveAlbumId(null);
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' && albumPhotos.length > 1) {
         setAlbumPhotoIdx((prev) => (prev + 1) % albumPhotos.length);
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && albumPhotos.length > 1) {
         setAlbumPhotoIdx((prev) => (prev - 1 + albumPhotos.length) % albumPhotos.length);
       }
     };
@@ -153,8 +156,15 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             const descriptionText = hasAnyText(album.description)
               ? pickText(album.description, language)
               : '';
-            const totalCount =
-              album.photos && album.photos.length > 0 ? album.photos.length : 1;
+            const uniquePhotos = Array.from(
+              new Set(
+                (album.photos && album.photos.length > 0
+                  ? album.photos.map((u) => u?.trim()).filter(Boolean)
+                  : [album.url]
+                ).filter(Boolean)
+              )
+            );
+            const totalCount = uniquePhotos.length > 0 ? uniquePhotos.length : 1;
 
             return (
               <motion.article

@@ -1,43 +1,29 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView } from 'motion/react';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, ChevronUp, Users, X } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { pickText } from '../utils/schoolHelpers';
 
 interface CounterNumberProps {
   target: number;
-  inView: boolean;
 }
 
-const CounterNumber: React.FC<CounterNumberProps> = ({ target, inView }) => {
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const duration = 600;
-    const startTime = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(eased * target));
-      if (progress < 1) {
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [target, inView]);
-
-  return <span className="font-mono-num tabular-nums">{display.toLocaleString()}</span>;
+const CounterNumber: React.FC<CounterNumberProps> = ({ target }) => {
+  return (
+    <motion.span
+      key={target}
+      initial={{ opacity: 0.75, y: 3 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      className="font-mono-num tabular-nums inline-block"
+    >
+      {target.toLocaleString()}
+    </motion.span>
+  );
 };
 
 export const StatsBar: React.FC = () => {
   const { data, language, strings } = useSchoolData();
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(sectionRef, { once: true, margin: '-60px' });
   const [breakdownOpen, setBreakdownOpen] = useState(false);
 
   const strengthTotals = useMemo(() => {
@@ -81,7 +67,6 @@ export const StatsBar: React.FC = () => {
 
   return (
     <section
-      ref={sectionRef}
       aria-label="School community statistics"
       className="bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800"
     >
@@ -111,7 +96,7 @@ export const StatsBar: React.FC = () => {
               style={{ color: 'var(--brand-primary)' }}
             >
               <span className="dark:text-[var(--brand-accent)]">
-                <CounterNumber target={totalStudents} inView={inView} />
+                <CounterNumber target={totalStudents} />
               </span>
             </div>
 
@@ -163,7 +148,7 @@ export const StatsBar: React.FC = () => {
                 style={{ color: 'var(--brand-primary)' }}
               >
                 <span className="dark:text-[var(--brand-accent)]">
-                  <CounterNumber target={item.value} inView={inView} />
+                  <CounterNumber target={item.value} />
                 </span>
               </div>
               <div className="text-sm font-semibold text-stone-900 dark:text-stone-100">

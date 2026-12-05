@@ -845,6 +845,7 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
                   <option value="Academics">Academics</option>
                   <option value="Sports">Sports</option>
                   <option value="Cultural">Cultural</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
               <div>
@@ -973,7 +974,9 @@ export const AdminAchievementsGalleryPanel: React.FC = () => {
               const categoryLabel =
                 photo.category === 'Seminars' || (photo.category as string) === 'Campus'
                   ? 'Seminars & Meetings'
-                  : photo.category;
+                  : photo.category === 'Other'
+                    ? 'Other'
+                    : photo.category;
               return (
                 <div
                   key={photo.id}

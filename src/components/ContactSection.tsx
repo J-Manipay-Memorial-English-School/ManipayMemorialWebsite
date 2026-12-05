@@ -10,9 +10,10 @@ import {
   Share2,
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
-import { ContactItemType, SocialPlatform } from '../types/school';
+import { ContactItemType } from '../types/school';
 import { pickText } from '../utils/schoolHelpers';
 import { FormattedText } from './FormattedText';
+import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 function getContactItemIcon(type: ContactItemType) {
   switch (type) {
@@ -44,25 +45,21 @@ function resolveContactHref(type: ContactItemType, rawValue: string, explicitHre
   return '';
 }
 
-function getPlatformBadge(platform: SocialPlatform): string {
-  switch (platform) {
-    case 'facebook':
-      return 'FB';
-    case 'youtube':
-      return 'YT';
-    case 'instagram':
-      return 'IG';
-    case 'whatsapp':
-      return 'WA';
-    case 'linkedin':
-      return 'IN';
-    case 'twitter':
-      return 'X';
-    case 'email':
-      return '@';
-    default:
-      return 'WEB';
+function buildMapsExternalLink(embedUrl: string, addressText: string): string {
+  const cleanEmbed = embedUrl.trim();
+  if (cleanEmbed) {
+    try {
+      const parsed = new URL(cleanEmbed);
+      const q = parsed.searchParams.get('q');
+      if (q) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+      }
+    } catch {
+      // fall through
+    }
   }
+  const query = addressText.trim() || 'J/Manipay Memorial English School, Memorial Lane, Manipay, Jaffna';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 export const ContactSection: React.FC = () => {
@@ -79,7 +76,11 @@ export const ContactSection: React.FC = () => {
     `${pickText(data.schoolName, language)} Map`;
 
   const contactItems = data.contact.items ?? [];
-  const socialLinks = data.contact.socialLinks ?? [];
+  const socialLinks = (data.contact.socialLinks ?? []).filter((link) => link.url?.trim());
+  const externalMapHref = buildMapsExternalLink(
+    data.contact.mapEmbedUrl || '',
+    pickText(data.contact.address, 'en')
+  );
 
   const gridColsClass =
     contactItems.length === 1
@@ -166,43 +167,68 @@ export const ContactSection: React.FC = () => {
 
           {/* Social & Quick Links Row */}
           {socialLinks.length > 0 && (
-            <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-wrap items-center justify-center gap-3">
-              {socialLinks.map((link) => {
-                const labelText = pickText(link.label, language) || link.platform;
-                const isExternal = /^https?:\/\//i.test(link.url);
-                return (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-800 dark:text-stone-100 hover:border-stone-400 dark:hover:border-stone-500 transition-colors"
-                  >
-                    <span
-                      className="text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded text-white"
-                      style={{ backgroundColor: 'var(--brand-primary)' }}
+            <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-col items-center gap-3">
+              <p className="text-xs uppercase tracking-widest font-semibold text-stone-500 dark:text-stone-400">
+                {strings.contact.socialHeading}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {socialLinks.map((link) => {
+                  const labelText = pickText(link.label, language) || link.platform;
+                  const isExternal = /^https?:\/\//i.test(link.url);
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-stone-200 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 text-stone-800 dark:text-stone-100 hover:border-stone-400 dark:hover:border-stone-500 transition-colors"
                     >
-                      {getPlatformBadge(link.platform)}
-                    </span>
-                    <span>{labelText}</span>
-                    {isExternal && <ExternalLink className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />}
-                  </a>
-                );
-              })}
+                      <span
+                        className="w-6 h-6 rounded-md inline-flex items-center justify-center text-white shrink-0"
+                        style={{ backgroundColor: 'var(--brand-primary)' }}
+                      >
+                        <SocialPlatformIcon platform={link.platform} className="w-3.5 h-3.5" />
+                      </span>
+                      <span>{labelText}</span>
+                      {isExternal && <ExternalLink className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />}
+                    </a>
+                  );
+                })}
+              </div>
             </div>
           )}
 
           {/* Responsive Embedded Map */}
           {data.contact.mapEmbedUrl?.trim() && (
-            <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-200 dark:bg-stone-800 shadow-sm h-[360px] sm:h-[420px]">
-              <iframe
-                title={mapTitleText}
-                src={data.contact.mapEmbedUrl}
-                className="w-full h-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
+            <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm">
+              <div className="relative h-[340px] sm:h-[400px] bg-stone-200 dark:bg-stone-800">
+                <iframe
+                  title={mapTitleText}
+                  src={data.contact.mapEmbedUrl}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              <div className="px-4 sm:px-5 py-3 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-600 dark:text-stone-300">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <MapPin
+                    className="w-3.5 h-3.5 text-[var(--brand-primary)] dark:text-[var(--brand-accent)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{pickText(data.contact.address, language)}</span>
+                </span>
+                <a
+                  href={externalMapHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-primary)] dark:text-[var(--brand-accent)] hover:underline shrink-0"
+                >
+                  <span>{strings.contact.openMaps}</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           )}
         </div>
@@ -210,4 +236,3 @@ export const ContactSection: React.FC = () => {
     </section>
   );
 };
-

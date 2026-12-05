@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
+  Clock,
   Download,
   FileText,
   Paperclip,
@@ -90,6 +91,16 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
     }
   };
 
+  const lastUpdatedDate = useMemo(() => {
+    const noticeDates = data.notices
+      .map((n) => (n.date || '').trim())
+      .filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d))
+      .sort()
+      .reverse();
+    if (noticeDates.length > 0) return noticeDates[0].slice(0, 10);
+    return data.updatedAt ? data.updatedAt.slice(0, 10) : '';
+  }, [data.notices, data.updatedAt]);
+
   return (
     <section
       id="notices"
@@ -106,6 +117,15 @@ export const NoticesSection: React.FC<NoticesSectionProps> = ({
           <p className="text-stone-600 dark:text-stone-300 text-base leading-relaxed">
             {strings.notices.subtitle}
           </p>
+          {lastUpdatedDate && (
+            <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{strings.common.lastUpdated}:</span>
+              <time className="font-mono-num font-medium" dateTime={lastUpdatedDate}>
+                {lastUpdatedDate}
+              </time>
+            </p>
+          )}
         </div>
 
         {/* Centered Sub-Navigation Category Tabs + Search Row */}
