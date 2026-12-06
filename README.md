@@ -886,7 +886,7 @@ The platform brings together the school's public digital presence and its conten
 <p align="center">
   **J/Manipay Memorial English School**
   
-  *Knowledge · Virtue · Service*
+  *ABUNDANT LIFE*
   
   யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை
 </p>
