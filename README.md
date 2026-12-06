@@ -1,276 +1,892 @@
-# J/Manipay Memorial English School — Official Bilingual Web Portal & Admin CMS
+# J/Manipay Memorial English School
+### Official Bilingual Website & Administration Portal
 
 <p align="center">
-  <strong>Official Bilingual (Tamil & English) Institutional Web Platform & Serverless Admin CMS</strong><br />
-  <em>யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை — Memorial Lane, Manipay, Jaffna, Sri Lanka</em>
+  **யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை**
+  
+  *Official English & Tamil Institutional Web Portal*
+  
+  [🌐 Official Website](https://jmmes.edu.lk) · [💻 GitHub Repository](https://github.com/J-Manipay-Memorial-English-School/ManipayMemorialWebsite)
 </p>
 
 ---
 
-## 1. Project Overview & Purpose
+## 1. Project Overview
 
-This repository hosts the official bilingual (**English** and **Tamil / தமிழ்**) institutional web portal and integrated **Admin Content Management System (CMS)** for **J/Manipay Memorial English School** (*1AC Provincial School, Est. 1924*, located at Memorial Lane, Manipay, Jaffna, Sri Lanka).
+The **J/Manipay Memorial English School Official Website** is a bilingual digital platform developed to establish and maintain the school's online presence. It provides students, parents, teachers, alumni, and visitors with access to institutional information, academic details, school announcements, examination results, achievements, and other important resources.
 
-The platform was engineered to eliminate technical barriers and ongoing hosting expenses while giving the school a fast, accessible, modern digital presence:
+The platform is available in **English and Tamil**, allowing visitors to access information in their preferred language.
 
-- **For Students, Parents, Alumni & Visitors:** A responsive, accessible, zero-reload bilingual portal featuring live enrollment statistics, academic pathways, faculty and former principal directories, scholarship and G.C.E. O/L & A/L exam results, downloadable PDF circulars, event albums, and school contact details.
-- **For Non-Technical School Administrators (`/admin`):** A built-in, password-protected Admin CMS designed for day-to-day updates directly from a desktop computer or mobile phone—requiring zero coding knowledge, zero database administration, and zero recurring server hosting fees.
+Alongside the public website, the project includes a password-protected **Admin Content Management System (CMS)**. This allows authorized school administrators to manage website content without directly modifying the source code.
 
----
+The platform is designed to provide a responsive user experience, centralized content management, and a maintainable technical foundation.
 
-## 2. Author & Institutional Handover Credit
+**Official Website:** https://jmmes.edu.lk
 
-This platform was **solely designed, architected, and developed** by:
-
-- **Jegathayini Thiruchchelvam** — GitHub: [@Jegathayini](https://github.com/Jegathayini)  
-  *Computer Science & Engineering Undergraduate, University of Moratuwa*
-
-This repository is hosted under the official **J/Manipay Memorial English School** GitHub Organization as part of a **permanent, zero-cost institutional digital handover** to support the school's ongoing administration and community outreach.
+**Repository:** https://github.com/J-Manipay-Memorial-English-School/ManipayMemorialWebsite
 
 ---
 
-## 3. Tech Stack
+## 2. About the School
 
-| Layer | Technologies & Services | Implementation Details in Codebase |
-| :--- | :--- | :--- |
-| **Frontend UI & Styling** | **React 19**, **TypeScript**, **Tailwind CSS v4** (`@tailwindcss/vite`), **HTML5 / CSS3** | Component-driven SPA (`src/App.tsx`), dynamic `--brand-primary` / `--brand-accent` CSS custom properties, class-based Light/Dark theming (`dark`), and responsive single-row bilingual layout (`src/index.css`). |
-| **Build Tool & Local Dev** | **Vite 8** (`@vitejs/plugin-react`), **Express**, **tsx** | Production static bundle generation (`vite build` to `dist/` with automatic `src/assets` copy plugin in `vite.config.ts`), plus local full-stack API emulation via `server.ts`. |
-| **Typography & Icons** | **Google Fonts**, **Lucide React** (`lucide-react`), **Motion** (`motion/react`) | Editorial typography (`Fraunces`, `Plus Jakarta Sans`, `Noto Sans Tamil`, `JetBrains Mono` in `index.html`), crisp iconography, and smooth route/drawer/lightbox animations. |
-| **Serverless Backend API** | **Cloudflare Pages Functions** (`functions/api/*.ts`) | Edge HTTP handlers (`_middleware.ts`, `_auth.ts`, `auth.ts`, `school-data.ts`, `upload.ts`) using Web Standards (`Request`/`Response`, `FormData`, Web Crypto API `crypto.subtle`). |
-| **Edge Database / State** | **Cloudflare Workers KV** (`SCHOOL_KV`) + **React Context** | Stores normalized institutional JSON under key `jmmes_school_data_v1` in `SCHOOL_KV`, hydrated client-side via `SchoolDataContext.tsx` and cached locally in `localStorage`. |
-| **Cloud Media & Documents** | **Cloudinary Programmable Media API** | Signed server-side uploads (`POST /api/upload`) to the `jmmes-portal` folder with automatic raster optimization (`f_auto,q_auto`) and raw PDF hosting via HTTPS CDN URLs. |
-| **Hosting, VCS & CI/CD** | **GitHub Organization** + **Cloudflare Pages** | Automated edge builds and zero-downtime deployments triggered on pushes to `main`. |
+**J/Manipay Memorial English School** is located at:
 
----
+Memorial Lane, Manipay, Jaffna, Sri Lanka.
 
-## 4. Key Features
+The school's institutional information, including its history, vision, mission, motto, academic pathways, and other details, is presented through the official website.
 
-### Public Bilingual Portal
-- **Instant Bilingual Switching (English / தமிழ்) with Smart Fallback:** Zero-reload language toggle in the header (`src/data/uiStrings.ts`). Using `pickText()`, `pickList()`, and `pickSubjectList()` (`src/utils/schoolHelpers.ts`), single-language records entered by staff automatically fall back cleanly so visitors never see blank cards or broken headings.
-- **Sticky Editorial Header & Live Announcement Ticker (`Header.tsx`):** Scrolling school bulletin strip, compact navigation bar (`Home`, `Heritage`, `Academics`, `Staff`, `Former Principals`, `Exam Results`, `Notices`, `Honours`, `Gallery`, `Contact`) engineered with `whitespace-nowrap` stability across Tamil and English, responsive mobile drawer, Light/Dark toggle, and language switcher.
-- **Theme-Protected School Crest (`SchoolCrest.tsx`):** Renders the official school emblem inside a neutral shield/circular backing across the header, hero, motto spotlight, footer, and admin sidebar—preserving original crest colors without Dark-mode inversion or accent tinting.
-- **Global Quick Search (`CommandSearchModal.tsx`):** Accessible from the top bar or via `Ctrl+K` / `Cmd+K` to search notices, academic pathways, subjects, staff members, former principals, honours, and exam results.
-- **Dynamic Home Hub (`activeTab === 'home'`):**
-  - **Hero Banner (`HeroSection.tsx`):** School crest lockup, established/location tag, bilingual headline, editable primary/secondary CTA buttons, and parallax banner photography.
-  - **Live Student Statistics & Class Strength (`StatsBar.tsx`):** Automated total active student counter (Boys + Girls sub-counters), academic staff, non-academic staff, and prefect counts, plus an expandable Grade 1–13 class-wise breakdown accordion.
-  - **Motto Spotlight (`MottoSpotlight.tsx`) & Principal's Desk (`PrincipalDesk.tsx`):** Motto display and Principal portrait, qualifications, tenure, summary quote, and expandable full welcome message.
-  - **Glimpses of Our School (`HomeGallerySection.tsx`):** Interactive editorial spotlight & thumbnail filmstrip carousel with pause-on-hover, touch/arrow navigation, optional captions, and full-screen lightbox.
-  - **Our Smart Systems (`SmartSystemsSection.tsx`):** Quick-launch directory linking to external digital school platforms (e.g., *ReliefMS*, *Smart Attendance*, *Marks & Report System*, *Digital Bell System*).
-- **Dedicated Institutional Tabs:**
-  - **Heritage (`HeritageSection.tsx`):** Interactive sub-tabs for *History & Founder*, *Vision & Mission*, *School Motto*, and *School Anthem* (featuring a Web Audio chime stanza player).
-  - **Academics (`AcademicsSection.tsx`):** Dynamically editable curriculum overview with customizable filter pills (*All Levels*, *Primary 1–5*, *Junior Secondary 6–11*, *GCE A/L Streams*) and reorderable subject lists.
-  - **Staff (`StaffSection.tsx`) & Former Principals (`FormerPrincipalsSection.tsx`):** Principal leadership highlight, section-filterable Academic Faculty directory with automatic initials fallback badges, and a Past Principals tribute directory with service tenures and silhouette fallbacks.
-  - **Exam Results (`ExamResultsSection.tsx`):** Filterable across *Grade 5 Scholarship*, *G.C.E. O/L*, and *G.C.E. A/L* with prominent pass percentage highlights, top achievers (marks/Z-scores/portraits), and celebration photo lightboxes.
-  - **Notices & Circulars (`NoticesSection.tsx`):** Searchable and category-filterable notice board (*Exams*, *Circulars*, *Events*) with pinned notices, official reference codes, full notice reader drawer, and inline PDF/image preview + direct download links.
-  - **Honours (`AchievementsSection.tsx`) & Event Gallery (`GallerySection.tsx`):** Categorized school distinctions and multi-photo event albums with album counters and multi-image lightbox navigation.
-  - **Contact & School Location (`ContactSection.tsx`) & Dynamic Footer (`Footer.tsx`):** Reorderable contact cards (auto-linked `tel:`, `mailto:`, web links), social/quick links, embedded Google Map, and multi-column footer with configurable links and copyright notice.
+The website's institutional profile identifies the school as a **1C Provincial School**, with Tamil as the medium of instruction.
 
-### Password-Protected Admin CMS (`/admin`)
-Accessible from the footer's **Admin Portal** link or `/admin`, the CMS provides **13 dedicated management modules** (`src/components/admin/AdminPortal.tsx`):
+### Institutional Information
 
-1. **General, Crest & Hero (`AdminGeneralPanel.tsx`):** Edit school names, compact header name, primary address, school classification, announcement ticker label and items, Hero eyebrow/CTA buttons, heritage fields, and upload School Crest / Hero Banner media.
-2. **Stats, Strength & Principal (`AdminPrincipalStatsPanel.tsx`):** Update staff/prefect counts, manage Grade 1–13 Boys/Girls class strengths (auto-computing total active students), and edit Principal portrait and welcome addresses.
-3. **Academic Pathways (`AdminAcademicsPanel.tsx`):** Edit section headings, manage custom curriculum filter tabs, and create/reorder/delete pathway cards and individual bilingual subjects.
-4. **Teachers / Staff (`AdminStaffPanel.tsx`):** Full CRUD, section categorization, optional photo upload, and up/down reordering.
-5. **Former Principals (`AdminFormerPrincipalsPanel.tsx`):** Full CRUD, tenure dates, notes, optional portraits, and reordering.
-6. **Exam Results (`AdminExamResultsPanel.tsx`):** Manage Scholarship, O/L, and A/L records, nested top-achiever rows, and multi-photo result celebrations.
-7. **School Glimpses (`AdminHomeGalleryPanel.tsx`):** Manage Home carousel photos, optional EN/TA captions, dates, and slide order.
-8. **Smart Systems (`AdminSmartSystemsPanel.tsx`):** Edit titles, descriptions, URLs, and Home-page visibility toggles (`Visible on Home` / `Hidden`).
-9. **Notices Manager (`AdminNoticesPanel.tsx`):** Publish, edit, pin/unpin, and delete notices with direct PDF or image circular uploads.
-10. **Achievements & Gallery (`AdminAchievementsGalleryPanel.tsx`):** Manage awards/honours and multi-photo Event Gallery albums.
-11. **Contact & Map (`AdminContactPanel.tsx`):** Edit Contact section headings, paste a Google Maps URL or full `<iframe>` embed code (auto-extracts `src`), manage reorderable contact cards, and manage social/quick links.
-12. **Footer Manager (`AdminFooterPanel.tsx`):** Configure footer brand description, social link visibility, reorderable footer columns (`one-col` / `two-col`) and links (`tab`, `url`, or `text`), import contact details with one click, and customize copyright/Admin button text.
-13. **Theme & Brand Studio (`AdminThemeBrandPanel.tsx`):** Apply institutional presets (*Heritage Crimson & Gold*, *Jaffna Royal Lapis*, *Palmyra Forest & Bronze*, *Academic Slate & Terracotta*), customize primary/accent hex colors live, or reset data to school defaults.
+| Detail | Information |
+|---|---|
+| School Name | J/Manipay Memorial English School |
+| Tamil Name | யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை |
+| School Type | 1C Provincial School |
+| Location | Memorial Lane, Manipay, Jaffna, Sri Lanka |
+| Medium of Instruction | Tamil |
+| Website Languages | English and Tamil |
+| Official Website | https://jmmes.edu.lk |
 
 ---
 
-## 5. End-to-End Architecture & Deployment Workflow
+## 3. Project Objectives
+
+The main objectives of this project are to:
+
+- Establish an official online presence for the school.
+- Make school information accessible to students, parents, alumni, and visitors.
+- Provide institutional information in both English and Tamil.
+- Organize academic information, examination results, notices, and achievements in one platform.
+- Provide a centralized location for school announcements and circulars.
+- Simplify website content management for authorized administrators.
+- Reduce the need for direct source-code modifications when updating regular website content.
+- Provide a responsive interface for desktop, tablet, and mobile users.
+- Establish a maintainable digital platform that can be extended in the future.
+
+---
+
+## 4. Public Website Features
+
+The public website is organized into dedicated sections to help visitors explore different aspects of the school.
+
+### 4.1 Home
+
+The Home section serves as the main entry point to the website.
+
+It includes:
+
+- School identity and crest.
+- Main hero banner with institutional introduction.
+- Important announcements and bulletin ticker.
+- Student and staff statistics.
+- Grade-wise student strength overview.
+- School motto spotlight.
+- Principal's welcome message.
+- Glimpses of Our School image carousel.
+- Quick access to the school's digital systems.
+
+### 4.2 Heritage
+
+The Heritage section presents the school's institutional identity and background.
+
+It includes four main areas:
+
+- **History & Founder:** Information about the school's establishment and history.
+- **Vision & Mission:** The institution's vision and mission statements.
+- **School Motto:** The school motto and its explanation.
+- **School Anthem:** The school anthem in English and Tamil, with an interactive stanza player.
+
+### 4.3 Academics
+
+The Academics section provides an overview of the school's educational structure and academic pathways.
+
+Visitors can explore the curriculum using category filters:
+
+- All Levels
+- Primary (Grades 1–5)
+- Junior Secondary (Grades 6–11)
+- GCE Advanced Level
+
+The section includes:
+
+- Academic pathway descriptions.
+- Grade ranges.
+- Subject information.
+- Academic stream details.
+- Curriculum overviews.
+- Further educational pathways.
+
+The Advanced Level pathways represented in the website include:
+
+- Arts
+- Commerce
+- Technology
+
+### 4.4 Staff
+
+The Staff section provides information about the school's academic staff.
+
+Features include:
+
+- Staff directory.
+- Principal's profile.
+- Staff photographs where available.
+- Staff categorization.
+- Individual staff information.
+- Automatic fallback initials when a photograph is unavailable.
+
+### 4.5 Former Principals
+
+This section recognizes the school's former leadership.
+
+It presents:
+
+- Former principals' names.
+- Service periods and tenures.
+- Available photographs.
+- Additional information where provided.
+
+### 4.6 Examination Results
+
+The Examination Results section organizes examination-related information.
+
+It supports the following examination categories:
+
+- Grade 5 Scholarship Examination.
+- G.C.E. Ordinary Level Examination.
+- G.C.E. Advanced Level Examination.
+
+Depending on the published records, visitors can view:
+
+- Examination years.
+- Results summaries.
+- Pass percentages.
+- Top achievers.
+- Marks and Z-scores where applicable.
+- Achievement photographs.
+
+### 4.7 Notices & Circulars
+
+The Notices section acts as the school's digital noticeboard.
+
+Features include:
+
+- Searchable notices.
+- Category-based filtering.
+- Examination announcements.
+- Circulars.
+- Event announcements.
+- Pinned important notices.
+- Notice reference codes.
+- Detailed notice reader.
+- PDF and image previews.
+- Direct document downloads.
+
+### 4.8 Honours
+
+The Honours section showcases the school's achievements and recognitions.
+
+It organizes achievements into categories such as:
+
+- Academic achievements.
+- Sports achievements.
+- Co-curricular achievements.
+- Other school distinctions.
+
+### 4.9 Gallery
+
+The Gallery section presents photographs from school activities and events.
+
+Features include:
+
+- Event-based photo albums.
+- Multiple photographs per album.
+- Album image counts.
+- Image navigation.
+- Full-screen lightbox viewing.
+
+### 4.10 Contact
+
+The Contact section provides visitors with the school's contact and location information.
+
+It supports:
+
+- Contact information cards.
+- Telephone links.
+- Email links.
+- Website and external links.
+- Social media links.
+- Quick navigation links.
+- Embedded Google Maps location.
+
+### 4.11 Website Navigation & Accessibility
+
+The website also includes several features designed to improve navigation and usability:
+
+- English and Tamil language switching without a full page reload.
+- Responsive navigation for mobile devices.
+- Light and Dark themes.
+- Global quick search.
+- Keyboard shortcut support (`Ctrl + K` / `Cmd + K`).
+- Sticky navigation header.
+- Announcement ticker.
+- Image fallback handling.
+- Bilingual content fallback support.
+- Responsive layouts across different screen sizes.
+
+---
+
+## 5. Administration Portal (CMS)
+
+The project includes a password-protected administration portal accessible through:
+
+`/admin`
+
+The CMS is designed to help authorized administrators maintain the public website without needing to edit application source files for routine content updates.
+
+It contains **13 dedicated management modules**.
+
+### 5.1 General, Crest & Hero Management
+
+Allows administrators to manage:
+
+- School names.
+- Short header name.
+- School address.
+- School classification.
+- Announcement ticker.
+- Hero section text.
+- Primary and secondary buttons.
+- Heritage information.
+- School crest.
+- Hero banner image.
+
+### 5.2 Statistics & Principal Management
+
+Allows administrators to update:
+
+- Student statistics.
+- Academic staff count.
+- Non-academic staff count.
+- Prefect count.
+- Grade-wise student strength.
+- Boys' and girls' counts.
+- Principal's profile.
+- Principal's photograph.
+- Welcome message.
+
+### 5.3 Academic Pathways Management
+
+Allows administrators to:
+
+- Edit academic section headings.
+- Manage curriculum categories.
+- Create academic pathway cards.
+- Update pathway descriptions.
+- Manage subjects.
+- Reorder academic content.
+- Remove outdated entries.
+
+### 5.4 Staff Management
+
+Provides functionality to:
+
+- Add staff members.
+- Edit staff information.
+- Delete staff records.
+- Categorize staff members.
+- Upload staff photographs.
+- Reorder staff listings.
+
+### 5.5 Former Principals Management
+
+Allows administrators to:
+
+- Add former principals.
+- Edit names and details.
+- Manage service periods.
+- Add additional notes.
+- Upload photographs.
+- Reorder records.
+
+### 5.6 Examination Results Management
+
+Supports management of:
+
+- Scholarship examination records.
+- G.C.E. O/L results.
+- G.C.E. A/L results.
+- Examination years.
+- Results summaries.
+- Top achiever records.
+- Marks and Z-scores where applicable.
+- Result celebration photographs.
+
+### 5.7 School Glimpses Management
+
+Allows administrators to manage the Home page image carousel.
+
+Features include:
+
+- Uploading photographs.
+- Adding English and Tamil captions.
+- Managing dates.
+- Reordering slides.
+
+### 5.8 Smart Systems Management
+
+Allows administrators to manage links to the school's digital platforms.
+
+Administrators can:
+
+- Add system links.
+- Edit titles and descriptions.
+- Update destination URLs.
+- Control whether a system appears on the Home page.
+
+### 5.9 Notices Management
+
+Provides tools to:
+
+- Publish notices.
+- Edit existing notices.
+- Delete notices.
+- Pin or unpin important announcements.
+- Assign notice categories.
+- Add reference codes.
+- Upload PDF circulars.
+- Upload image attachments.
+
+### 5.10 Achievements & Gallery Management
+
+Allows administrators to:
+
+- Add and edit achievements.
+- Organize achievements by category.
+- Manage event albums.
+- Upload multiple photographs.
+- Reorder gallery content.
+
+### 5.11 Contact & Map Management
+
+Allows administrators to:
+
+- Update contact section headings.
+- Manage contact cards.
+- Add telephone and email links.
+- Manage website and social media links.
+- Update the embedded Google Maps location.
+
+### 5.12 Footer Management
+
+Provides control over:
+
+- Footer description.
+- Social media links.
+- Footer columns.
+- Quick links.
+- Contact information.
+- Copyright text.
+- Admin portal link text.
+
+### 5.13 Theme & Brand Studio
+
+Provides customization options for the website's visual identity.
+
+Features include:
+
+- Institutional colour presets.
+- Custom primary colour.
+- Custom accent colour.
+- Live colour preview.
+- Reset to default school theme.
+
+---
+
+## 6. Technology Stack
+
+The platform uses a modern web development stack.
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React 19 | Component-based user interface |
+| Programming Language | TypeScript | Type-safe application development |
+| Styling | Tailwind CSS v4 | Responsive styling and design system |
+| Build Tool | Vite 8 | Development server and production builds |
+| Backend API | Cloudflare Pages Functions | Serverless API endpoints |
+| Edge Storage | Cloudflare Workers KV | Institutional website data storage |
+| Media Storage | Cloudinary | Image and document hosting |
+| Local Development | Express & tsx | Local API emulation and development |
+| Icons | Lucide React | Interface icons |
+| Animations | Motion | UI transitions and animations |
+| Fonts | Google Fonts | Website typography |
+| Version Control | Git & GitHub | Source-code management |
+| Hosting | Cloudflare Pages | Website deployment |
+
+---
+
+## 7. System Architecture
+
+The application follows a frontend and serverless backend architecture.
+
+### 7.1 Frontend
+
+The frontend is developed using React and TypeScript.
+
+It is responsible for:
+
+- Rendering the public website.
+- Managing navigation.
+- Switching between English and Tamil.
+- Handling theme preferences.
+- Displaying institutional data.
+- Providing the administration interface.
+- Communicating with backend API endpoints.
+
+React Context is used to manage shared school data, language preferences, theme settings, and CMS actions.
+
+### 7.2 Backend
+
+The backend is implemented using Cloudflare Pages Functions.
+
+The serverless API handles:
+
+- Retrieving school data.
+- Updating school data.
+- Resetting stored data.
+- Administrator authentication.
+- Media and document uploads.
+
+### 7.3 Data Storage
+
+Cloudflare Workers KV is used to store the website's institutional data.
+
+**KV Binding:**
+
+`SCHOOL_KV`
+
+**Storage Key:**
+
+`jmmes_school_data_v1`
+
+The website retrieves the stored data through the API and uses the bundled default data as a fallback when necessary.
+
+### 7.4 Media Storage
+
+Cloudinary is used to store uploaded images and documents.
+
+The upload process includes:
+
+- Browser-side image processing.
+- File type validation.
+- Upload size validation.
+- Server-side upload signature generation.
+- Cloudinary upload.
+- Storage of the resulting HTTPS media URL.
+
+### 7.5 Application Data Flow
 
 ```text
-+-----------------------------------------------------------------------------+
-|  GitHub Organization (J/Manipay Memorial English School) — Branch: main     |
-+--------------------------------------+--------------------------------------+
-                                       | Automatic CI/CD Trigger on Push
-                                       v
-+-----------------------------------------------------------------------------+
-|  Cloudflare Pages Build & Edge Network                                      |
-|  - Runs `npm run build` -> Vite outputs SPA & assets into `dist/`           |
-|  - Compiles & deploys Serverless Functions from `functions/api/*`           |
-+--------------------+-------------------------------------+------------------+
-                     |                                     |
-        Public Read  |                                     | Authenticated CMS
-       (GET Request) |                                     | (`x-admin-password`)
-                     v                                     v
-+------------------------------------+   +------------------------------------+
-|  GET /api/school-data              |   |  _middleware.ts & _auth.ts         |
-|  - Reads `jmmes_school_data_v1`    |   |  - Guards POST/PUT/PATCH/DELETE    |
-|    from Cloudflare KV (`SCHOOL_KV`)|   |  - Constant-time verification vs   |
-|  - Hydrates client & caches in     |   |    `env.ADMIN_PASSWORD`            |
-|    `localStorage` with fallback    |   +-----------------+------------------+
-+------------------------------------+                     |
-                                           +---------------+---------------+
-                                           |                               |
-                                           v                               v
-                        +-------------------------------+   +-------------------------------+
-                        |  PUT / DELETE /api/school-data|   |  POST /api/upload             |
-                        |  - Updates/resets JSON state  |   |  - Browser compresses images  |
-                        |    in `SCHOOL_KV`             |   |  - Edge Function signs SHA-1  |
-                        |  - Immediately live for all   |   |    via Web Crypto API         |
-                        |    visitors worldwide         |   |  - Uploads to Cloudinary      |
-                        +-------------------------------+   |    (`jmmes-portal` folder)    |
-                                                            |  - Returns HTTPS `secure_url` |
-                                                            |    (`f_auto,q_auto` images)   |
-                                                            +-------------------------------+
+                  WEBSITE VISITOR
+                        |
+                        v
+                React Frontend
+                        |
+                        v
+              GET /api/school-data
+                        |
+                        v
+            Cloudflare Pages Functions
+                        |
+                        v
+              Cloudflare Workers KV
+                        |
+                        v
+               Institutional Data
+                        |
+                        v
+                React Frontend
+                        |
+                        v
+                Public Website
+
+
+              AUTHORIZED ADMINISTRATOR
+                        |
+                        v
+                 Admin Portal
+                        |
+                        v
+               Administrator Login
+                        |
+                        v
+                 POST /api/auth
+                        |
+                        v
+              Server-side Validation
+                        |
+                        v
+                Protected API Calls
+                        |
+             +----------+----------+
+             |                     |
+             v                     v
+       School Data API        Upload API
+             |                     |
+             v                     v
+       Cloudflare KV            Cloudinary
+             |
+             v
+       Updated Website Data
 ```
 
-### Request & Storage Lifecycle
-1. **Public Visitor Read Flow (`src/services/schoolService.ts` -> `functions/api/school-data.ts`):**
-   - On page load, `fetchSchoolData()` requests `GET /api/school-data` (`cache: 'no-store'`).
-   - Cloudflare Pages Functions reads `SCHOOL_KV.get('jmmes_school_data_v1')`, returns the live institutional JSON, and `normalizeSchoolData()` safely hydrates any missing schema fields against `DEFAULT_SCHOOL_DATA`.
-   - If the KV namespace is not yet populated or offline, the portal gracefully falls back to cached `localStorage` or bundled seed data (`src/data/defaultSchoolData.ts`).
-2. **Zero-Leakage Admin Authentication (`functions/api/_auth.ts`, `_middleware.ts`, `auth.ts`):**
-   - No administrator password or secret exists anywhere in `src/`.
-   - Signing in at `/admin` sends `POST /api/auth` with the `x-admin-password` header. The password is kept strictly in React memory (`SchoolDataContext.tsx`) for the active session.
-   - `functions/api/_middleware.ts` intercepts every mutating HTTP method (`POST`, `PUT`, `PATCH`, `DELETE`) on `/api/*` and validates `x-admin-password` against `env.ADMIN_PASSWORD` using constant-time byte comparison. Invalid credentials return `401 Unauthorized` and immediately clear the client admin session.
-3. **Media & PDF Upload Pipeline (`src/utils/schoolHelpers.ts` -> `functions/api/upload.ts`):**
-   - Images selected from desktop or phone storage are resized and compressed in-browser via HTML5 Canvas (`readImageFileAsDataUrl`, preserving PNG/SVG transparency), while PDFs are validated up to 4 MB (`readAttachmentFile`).
-   - `uploadMediaFile()` sends the validated Base64 data URL to `POST /api/upload` (enforcing an 8 MB ceiling and strict MIME allowlist for PNG, JPEG, WebP, GIF, SVG, and PDF).
-   - `functions/api/upload.ts` generates a Cloudinary SHA-1 signature using the Cloudflare Workers Web Crypto API (`crypto.subtle.digest('SHA-1', ...)` — no Node `crypto` dependency) and uploads to `jmmes-portal` (`image` or `raw` resource type).
-   - Returned raster image URLs automatically include `/image/upload/f_auto,q_auto/` for optimal format/quality CDN delivery, and only the lightweight HTTPS URL is stored in `SCHOOL_KV`.
-4. **Automated CI/CD Deployment:**
-   - Any commit merged or pushed to the `main` branch in the school's GitHub Organization triggers Cloudflare Pages to run `npm run build`, bundle `dist/` (including unbundled assets under `src/assets/`), and publish updated edge functions globally within seconds.
+---
+
+## 8. API Endpoints
+
+The application uses Cloudflare Pages Functions to provide backend functionality.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/auth` | POST | Administrator authentication |
+| `/api/school-data` | GET | Retrieve website data |
+| `/api/school-data` | PUT | Update website data |
+| `/api/school-data` | POST | Handle supported school-data operations |
+| `/api/school-data` | DELETE | Reset stored school data |
+| `/api/upload` | POST | Upload images and documents |
+
+Mutating API requests are protected by server-side administrator authentication middleware.
 
 ---
 
-## 6. Project Folder Structure
+## 9. Security & Data Handling
+
+Security is an important consideration in the administration system.
+
+The application implements the following measures:
+
+- Administrator credentials are configured on the server side.
+- The administrator password is not included in the frontend source code.
+- Authentication is verified through the backend API.
+- Mutating API requests are protected by authentication middleware.
+- The administrator credential is retained in application memory for the active session.
+- Invalid authentication requests are rejected.
+- Media uploads are validated against supported file types.
+- Upload requests have size limits.
+- Cloudinary upload signatures are generated server-side.
+
+### Supported Upload Formats
+
+**Images:**
+- PNG
+- JPEG
+- WebP
+- GIF
+- SVG
+
+**Documents:**
+- PDF
+
+The application validates PDF files up to 4 MB and applies an 8 MB request-size limit to the upload endpoint.
+
+---
+
+## 10. Repository Structure
+
+The project is organized into frontend components, backend functions, data definitions, and utility modules.
 
 ```text
-.
-├── .env.example                          # Template for local/deployment environment variables
-├── index.html                            # HTML entry point, SEO/OpenGraph tags & Google Fonts
-├── metadata.json                         # Application metadata
-├── package.json                          # Scripts (dev, build, preview, lint) & dependencies
-├── server.ts                             # Local Express + Vite dev server emulating /api/* routes
-├── tsconfig.json                         # TypeScript compiler configuration
-├── vite.config.ts                        # Vite 8 + Tailwind v4 config & dist asset copy plugin
+ManipayMemorialWebsite/
+│
+├── .env.example
+├── index.html
+├── metadata.json
+├── package.json
+├── server.ts
+├── tsconfig.json
+├── vite.config.ts
+│
 ├── functions/
 │   └── api/
-│       ├── _auth.ts                      # Constant-time x-admin-password check & KV/Env types
-│       ├── _middleware.ts                # Protects all POST/PUT/PATCH/DELETE /api/* requests
-│       ├── auth.ts                       # POST /api/auth credential verification endpoint
-│       ├── school-data.ts                # GET/PUT/POST/DELETE /api/school-data backed by SCHOOL_KV
-│       └── upload.ts                     # Signed Cloudinary uploader (images + PDFs) via Web Crypto
+│       ├── _auth.ts
+│       ├── _middleware.ts
+│       ├── auth.ts
+│       ├── school-data.ts
+│       └── upload.ts
+│
 └── src/
-    ├── App.tsx                           # Public 10-tab router, /admin route switcher & Ctrl+K search
-    ├── main.tsx                          # React 19 root mount
-    ├── index.css                         # Tailwind CSS v4 directives, fonts, brand vars & marquee CSS
-    ├── assets/images/                    # Default bundled crest, hero, glimpses, faculty & event photos
-    ├── types/school.ts                   # Complete TypeScript schema (SchoolData & CMS interfaces)
+    │
+    ├── App.tsx
+    ├── main.tsx
+    ├── index.css
+    │
+    ├── assets/
+    │   └── images/
+    │
+    ├── types/
+    │   └── school.ts
+    │
     ├── data/
-    │   ├── defaultSchoolData.ts          # Bilingual (EN/TA) institutional seed data
-    │   └── uiStrings.ts                  # Bilingual UI dictionary for public portal chrome & sections
-    ├── utils/schoolHelpers.ts            # Bilingual fallbacks, canvas image compression & PDF reader
-    ├── services/schoolService.ts         # API client, KV normalization & localStorage cache fallback
-    ├── context/SchoolDataContext.tsx     # Global state, theme/language persistence & CMS actions
+    │   ├── defaultSchoolData.ts
+    │   └── uiStrings.ts
+    │
+    ├── utils/
+    │   └── schoolHelpers.ts
+    │
+    ├── services/
+    │   └── schoolService.ts
+    │
+    ├── context/
+    │   └── SchoolDataContext.tsx
+    │
     └── components/
-        ├── Header.tsx                    # Ticker bar, crest lockup, single-row nav & controls
-        ├── Footer.tsx                    # Dynamic multi-column footer, social links & /admin link
-        ├── CommandSearchModal.tsx        # Ctrl+K / Cmd+K instant bilingual search dialog
-        ├── SchoolCrest.tsx               # Theme-protected school crest badge renderer
-        ├── SafeImage.tsx                 # Resilient <img> wrapper with fallback handling
-        ├── ToastContainer.tsx            # Action & error notification toast stack
-        ├── HeroSection.tsx               # Home hero banner
-        ├── StatsBar.tsx                  # Live counters & Grade 1–13 strength breakdown table
-        ├── MottoSpotlight.tsx            # School motto banner strip
-        ├── PrincipalDesk.tsx             # Current Principal portrait & expandable welcome address
-        ├── HomeGallerySection.tsx        # "Glimpses of Our School" editorial spotlight & filmstrip
-        ├── SmartSystemsSection.tsx       # External digital school system portal cards
-        ├── HeritageSection.tsx           # History, Vision/Mission, Motto & interactive School Anthem
-        ├── AcademicsSection.tsx          # Filterable curriculum pathways & subject lists
-        ├── StaffSection.tsx              # Principal highlight & filterable Academic Staff directory
-        ├── FormerPrincipalsSection.tsx   # Chronological former principals tribute grid
-        ├── ExamResultsSection.tsx        # Scholarship, O/L & A/L results, top achievers & lightbox
-        ├── NoticesSection.tsx            # Filterable notices, full reader drawer & PDF/image preview
-        ├── AchievementsSection.tsx       # Academic, Sports & Co-Curricular honours cards
-        ├── GallerySection.tsx            # Multi-photo event albums & lightbox viewer
-        ├── ContactSection.tsx            # Dynamic contact cards, quick links & Google Map embed
+        ├── Header.tsx
+        ├── Footer.tsx
+        ├── CommandSearchModal.tsx
+        ├── SchoolCrest.tsx
+        ├── SafeImage.tsx
+        ├── ToastContainer.tsx
+        ├── HeroSection.tsx
+        ├── StatsBar.tsx
+        ├── MottoSpotlight.tsx
+        ├── PrincipalDesk.tsx
+        ├── HomeGallerySection.tsx
+        ├── SmartSystemsSection.tsx
+        ├── HeritageSection.tsx
+        ├── AcademicsSection.tsx
+        ├── StaffSection.tsx
+        ├── FormerPrincipalsSection.tsx
+        ├── ExamResultsSection.tsx
+        ├── NoticesSection.tsx
+        ├── AchievementsSection.tsx
+        ├── GallerySection.tsx
+        ├── ContactSection.tsx
+        │
         └── admin/
-            ├── AdminLogin.tsx            # Server-verified /admin sign-in screen
-            ├── AdminPortal.tsx           # 13-module CMS workspace & sidebar
-            ├── AdminGeneralPanel.tsx     # Identity, Crest, Banner, Ticker, Hero & Heritage manager
-            ├── AdminPrincipalStatsPanel.tsx # Counters, Class 1–13 strengths & Principal editor
-            ├── AdminAcademicsPanel.tsx   # Curriculum headings, filter pills, pathways & subjects
-            ├── AdminStaffPanel.tsx       # Academic faculty CRUD & ordering
-            ├── AdminFormerPrincipalsPanel.tsx # Former principals tribute CRUD & ordering
-            ├── AdminExamResultsPanel.tsx # Exam results, top performers & celebration photos CRUD
-            ├── AdminHomeGalleryPanel.tsx # School Glimpses carousel manager
-            ├── AdminSmartSystemsPanel.tsx# Smart systems links & visibility toggles
-            ├── AdminNoticesPanel.tsx     # Notices, pinning & PDF/image circular uploads
-            ├── AdminAchievementsGalleryPanel.tsx # Honours & multi-photo event albums manager
-            ├── AdminContactPanel.tsx     # Contact headings, map embed parser, cards & social links
-            ├── AdminFooterPanel.tsx      # Footer columns, links, contact importer & copyright
-            └── AdminThemeBrandPanel.tsx  # Brand color presets, hex customizer & reset controls
+            ├── AdminLogin.tsx
+            ├── AdminPortal.tsx
+            ├── AdminGeneralPanel.tsx
+            ├── AdminPrincipalStatsPanel.tsx
+            ├── AdminAcademicsPanel.tsx
+            ├── AdminStaffPanel.tsx
+            ├── AdminFormerPrincipalsPanel.tsx
+            ├── AdminExamResultsPanel.tsx
+            ├── AdminHomeGalleryPanel.tsx
+            ├── AdminSmartSystemsPanel.tsx
+            ├── AdminNoticesPanel.tsx
+            ├── AdminAchievementsGalleryPanel.tsx
+            ├── AdminContactPanel.tsx
+            ├── AdminFooterPanel.tsx
+            └── AdminThemeBrandPanel.tsx
 ```
 
 ---
 
-## 7. Environment Variables, KV Bindings & Setup Guide
+## 11. Local Development Setup
 
-### Required Cloudflare Pages Configuration
+Developers can run the project locally to maintain or extend the website.
 
-#### 1. KV Namespace Binding
-In **Cloudflare Dashboard → Workers & Pages → `<Project>` → Settings → Functions → KV Namespace Bindings**:
+### Prerequisites
 
-| Variable Name (Binding) | KV Key Used | Purpose |
-| :--- | :--- | :--- |
-| `SCHOOL_KV` | `jmmes_school_data_v1` | Stores the live bilingual `SchoolData` JSON object edited via the Admin CMS. |
+Install the following:
 
-#### 2. Environment Variables & Encrypted Secrets
-Set the following in **Cloudflare Pages → Settings → Environment Variables** (mark secret values as **Encrypted** for both Production and Preview as needed):
+- Node.js
+- npm
+- Git
 
-| Variable Name | Required | Description |
-| :--- | :--- | :--- |
-| `ADMIN_PASSWORD` | **Yes** | Server-side administrator password validated against the `x-admin-password` header in `_auth.ts` and `_middleware.ts`. |
-| `CLOUDINARY_CLOUD_NAME` | **Yes** (Prod) | Cloudinary account cloud name for media/PDF storage (`functions/api/upload.ts`). |
-| `CLOUDINARY_API_KEY` | **Yes** (Prod) | Cloudinary API key used to authenticate signed uploads. |
-| `CLOUDINARY_API_SECRET` | **Yes** (Prod) | Cloudinary API secret used to compute SHA-1 upload signatures via Web Crypto. |
-| `VITE_APP_NAME` | Optional | Optional app display title override (see `.env.example`). |
+### Step 1: Clone the Repository
 
-#### 3. Build & Deployment Settings (Cloudflare Pages)
-- **Framework Preset:** Vite
-- **Build Command:** `npm run build`
-- **Build Output Directory:** `dist`
-- **Production Branch:** `main`
+```bash
+git clone https://github.com/J-Manipay-Memorial-English-School/ManipayMemorialWebsite.git
+```
+
+### Step 2: Navigate to the Project
+
+```bash
+cd ManipayMemorialWebsite
+```
+
+### Step 3: Install Dependencies
+
+```bash
+npm install
+```
+
+### Step 4: Configure Environment Variables
+
+Create a `.env` file using the provided example:
+
+```bash
+cp .env.example .env
+```
+
+Configure the required local environment variables.
+
+Example:
+
+```env
+ADMIN_PASSWORD=your-local-password
+```
+
+Cloudinary credentials can also be configured when testing live media uploads locally.
+
+### Step 5: Start the Development Server
+
+```bash
+npm run dev
+```
+
+The local development server runs at:
+
+`http://localhost:3000`
+
+### Available Commands
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the local development server |
+| `npm run lint` | Runs TypeScript type-checking |
+| `npm run build` | Creates the production build |
+| `npm run preview` | Runs the production preview where configured |
 
 ---
 
-### Local Development Setup
+## 12. Cloudflare Pages Deployment
 
-For developers maintaining or extending the platform locally (`server.ts` runs Express on port `3000` with Vite middleware, in-memory `/api/school-data` storage, and optional Cloudinary upload pass-through):
+The production website is hosted using Cloudflare Pages.
 
-1. **Clone the repository and install dependencies:**
-   ```bash
-   git clone <repository-url>
-   cd <repository-folder>
-   npm install
-   ```
-2. **Create a `.env` file from `.env.example`:**
-   ```bash
-   cp .env.example .env
-   ```
-   Set at minimum `ADMIN_PASSWORD=your-local-password` (if Cloudinary variables are omitted locally, `server.ts` cleanly echoes uploaded data URLs in memory for testing; set all three `CLOUDINARY_*` values to test live Cloudinary uploads).
-3. **Run local dev server, type-checking, or production build:**
-   ```bash
-   npm run dev      # Starts Express + Vite dev server at http://localhost:3000
-   npm run lint     # Runs TypeScript type-checking (`tsc --noEmit`)
-   npm run build    # Builds production bundle into `dist/`
-   ```
+### Build Configuration
+
+| Setting | Value |
+|---|---|
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Build Output Directory | `dist` |
+| Production Branch | `main` |
+
+### Required KV Binding
+
+Configure the following binding in Cloudflare Pages:
+
+| Binding Name | KV Key |
+|---|---|
+| `SCHOOL_KV` | `jmmes_school_data_v1` |
+
+### Required Environment Variables
+
+Configure the following variables in the Cloudflare Pages project settings.
+
+| Variable | Requirement | Purpose |
+|---|---|---|
+| `ADMIN_PASSWORD` | Required | Server-side administrator authentication |
+| `CLOUDINARY_CLOUD_NAME` | Required for production uploads | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Required for production uploads | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Required for production uploads | Cloudinary API secret |
+| `VITE_APP_NAME` | Optional | Application display name |
+
+**Important:** Sensitive credentials must be configured as encrypted environment variables. They must never be committed to the Git repository.
+
+### Deployment Workflow
+
+The deployment workflow is connected to the school's GitHub repository.
+
+When changes are pushed to the configured production branch, Cloudflare Pages builds and deploys the updated application.
+
+```text
+Developer
+   |
+   v
+GitHub Repository
+   |
+   v
+Push to main
+   |
+   v
+Cloudflare Pages
+   |
+   v
+npm run build
+   |
+   v
+Production Deployment
+   |
+   v
+Updated Official Website
+```
 
 ---
 
-## 8. Attribution & License Notice
+## 13. Content Management & Maintenance
 
-This software was designed and built specifically for **J/Manipay Memorial English School** by **Jegathayini Thiruchchelvam** ([@Jegathayini](https://github.com/Jegathayini), Department of Computer Science & Engineering, University of Moratuwa) and handed over to the school's official GitHub Organization for permanent institutional stewardship.
+The website's content is managed through the integrated CMS.
 
-**Notice to Future Maintainers:**  
-You are welcome to maintain, update, and extend this portal for **J/Manipay Memorial English School**. When reusing, forking, or modifying this repository, please **preserve the original author attribution and institutional handover credit** to **Jegathayini Thiruchchelvam (@Jegathayini)** in this `README.md` and repository documentation.
+Authorized administrators can update institutional information without directly modifying the React components.
+
+For long-term maintenance, the following practices are recommended:
+
+- Keep school information accurate and updated.
+- Review announcements before publishing.
+- Verify examination records before making them public.
+- Use appropriate photographs and document formats.
+- Keep contact information and external links current.
+- Maintain secure administrator credentials.
+- Avoid publishing confidential student or staff information.
+- Review the website periodically on desktop and mobile devices.
+- Keep the source code and deployment configuration maintained.
+
+---
+
+## 14. Future Improvements
+
+The platform provides a foundation for future enhancements.
+
+Potential improvements may include:
+
+- Additional accessibility enhancements.
+- Expanded school information and resources.
+- Improved search capabilities.
+- Additional reporting and information pages.
+- Further mobile usability improvements.
+- Additional integrations with school digital systems.
+- Continued performance and security improvements.
+
+These are possible future enhancements and are not presented as currently implemented features.
+
+---
+
+## 15. Developer & Project Attribution
+
+**Designed, architected, and developed by:**
+
+### Jegathayini Thiruchchelvam
+
+Computer Science & Engineering Undergraduate  
+University of Moratuwa
+
+GitHub: [@Jegathayini](https://github.com/Jegathayini)
+
+This project was developed for **J/Manipay Memorial English School** and is maintained in the school's official GitHub organization.
+
+The platform brings together the school's public digital presence and its content management facilities in one maintainable web application.
+
+---
+
+## 16. Repository & Official Links
+
+| Resource | Link |
+|---|---|
+| Official School Website | https://jmmes.edu.lk |
+| GitHub Repository | https://github.com/J-Manipay-Memorial-English-School/ManipayMemorialWebsite |
+| Developer GitHub | https://github.com/Jegathayini |
+
+---
+
+<p align="center">
+  **J/Manipay Memorial English School**
+  
+  *Knowledge · Virtue · Service*
+  
+  யா/மானிப்பாய் மெமோறியல் ஆங்கிலப் பாடசாலை
+</p>
