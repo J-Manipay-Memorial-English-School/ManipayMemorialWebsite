@@ -362,7 +362,7 @@ export const UI_STRINGS: Record<Language, {
       kicker: 'Digital School Infrastructure',
       heading: 'Our Smart Systems',
       subtitle: 'Integrated in-house digital platforms powering daily administration, attendance tracking, examinations, and timetabling at J/Manipay Memorial English School.',
-      launchButton: 'Open System',
+      launchButton: 'View Demo',
       comingSoon: 'Portal Link Pending',
     },
     notices: {
