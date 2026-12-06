@@ -33,14 +33,14 @@ export const HomeGallerySection: React.FC = () => {
     setCurrentIndex((prev) => (prev + 1) % photos.length);
   }, [photos.length]);
 
-  // Gentle auto-play, pausing on hover or when lightbox is open
+  // Smooth auto-play (3000ms per item), pausing on hover or when lightbox is open
   useEffect(() => {
     if (photos.length <= 1 || isHovered || lightboxIndex !== null) return;
-    const interval = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setCurrentIndex((prev) => (prev + 1) % photos.length);
-    }, 4800);
-    return () => window.clearInterval(interval);
-  }, [photos.length, isHovered, lightboxIndex]);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [photos.length, isHovered, lightboxIndex, currentIndex]);
 
   // Lightbox keyboard navigation
   useEffect(() => {
